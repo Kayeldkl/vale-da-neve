@@ -13,4 +13,6 @@ npm install
 node build.mjs
 ```
 
+No link do GitHub, o jogo pode ser instalado na tela inicial do tablet e abre sem internet depois da primeira vez.
+
 O código fica em `src/`; a montagem gera o `index.html`.

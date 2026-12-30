@@ -2,6 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Vale da Neve</title>
 <meta name="claude:search" content="Jogo de aventura e RPG em 3D para crianças, em português, para uma ou duas pessoas. A aprendiz Ana e o espírito Floco exploram um reino aberto, fazem missões variadas, como seguir pegadas e esculpir gelo, criam um pet que evolui, descem pistas de trenó, compram roupas, dançam, pescam e vencem fases cooperativas com salas sorteadas. Mundo de inverno com neve, gelo e aurora.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#1f2f5c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vale da Neve">
 <style>
 @font-face{font-family:Baloo;src:url(data:font/woff2;base64,@FONT@) format('woff2');font-weight:100 900}
 :root{--ink:#1f2f5c;--cream:#f4faff;--sun:#ffc83a;--coral:#e8543f;--teal:#2473b8}
@@ -73,9 +74,10 @@ body[data-w=dungeon] #toasts{top:128px}.paused #toasts{top:8px!important}
 #tr .bt{flex-wrap:wrap;justify-content:flex-end;max-width:260px}
 @media(max-width:719px){.des{font-size:12px}.qp{font-size:19px}.cp{font-size:18px}.hn button{height:200px}.bgr{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}}
 @media(max-height:520px){.pz .card,.carr .card,.quiz .card{padding:12px 16px;gap:8px}.pz h2,.carr h2,.quiz h2{font-size:21px}.pz .sm{font-size:13px}.pz .pg,.pz .tr{width:min(400px,calc(100dvh - 168px))}.pz .sd{width:min(400px,calc(100dvh - 226px))}.hn button{height:calc(100dvh - 190px)}.hn i{height:clamp(14px,5.4dvh,27px)}.bars{height:calc(100dvh - 230px)}.qp{min-height:60px}.qe{min-height:24px}.pz button,.carr .row button{min-height:44px}.pz .pg button,.pz .tr button{min-height:0}}
+.touch .keys{display:none}@media(max-height:520px){.opts{grid-template-columns:repeat(3,1fr)!important;gap:8px}.opts .full{grid-column:auto!important}.opts button{font-size:14px;padding:4px 8px;min-height:46px}}
 </style></head><body data-mode="title">
 <canvas id="c" tabindex="-1"></canvas><div id="load">Caindo os primeiros flocos…</div>
-<section id="title" hidden><h1>Vale da Neve</h1><p>Uma aventura para jogar em dupla ou com um amigo que segue você.</p><div><button id="b1">Jogar</button><button id="b2" class="alt">Jogar em dupla</button><button id="b3" class="alt" hidden>Começar do zero</button></div></section>
+<section id="title" hidden><h1>Vale da Neve</h1><p>Uma aventura para jogar em dupla ou com um amigo que segue você.</p><div><button id="b1">Jogar</button><button id="b2" class="alt">Jogar em dupla</button><button id="b3" class="alt" hidden>Começar do zero</button><button id="b4" class="alt">Trazer progresso</button></div></section>
 <div id="wipe"></div><div class="hud" id="tl"><div id="hearts"></div><div id="lv"><span id="lvl"></span><i><span id="xpb"></span></i></div><button id="petc" hidden><span id="petn"></span><i><span id="petb"></span></i></button></div>
 <div class="hud" id="top"><div id="obj" hidden></div><div id="rooms" hidden></div><div id="boss" hidden><span id="bossn"></span><i><span id="bossb"></span></i></div></div>
 <div class="hud" id="tr"><span class="purse"><span id="ico" style="display:flex"></span><b id="coins"></b></span><canvas id="mini" width="264" height="264"></canvas><div class="bt"><button class="livre" data-t="play">Brincar</button><button class="alt towny" data-t="map">Mapa</button><button class="alt lary" data-t="map">Decorar</button><button class="alt" data-t="pause">Pausa</button></div></div>

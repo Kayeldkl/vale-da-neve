@@ -16,7 +16,7 @@ const NEW=()=>({name:'Ana',bname:'Floco',v:3,started:false,coins:20,xp:0,lvl:1,t
   look:{skin:2,hair:'cachos',hairCol:'#ecbd4f',outfit:'jardineira',outCol:'',hat:'abafador',back:'nada',face:'nada'},
   bol:{col:'#e4f3fd',cap:'bolota',extra:'nada'},pet:'nada',mount:'nada',pets:{},petPick:false,sled:'classico',sledCol:'#e8543f',slr:{},
   own:{outfit:['jardineira'],hat:['nada','abafador'],back:['nada'],face:['nada','sardas'],cap:['bolota'],extra:['nada'],pet:['nada'],mount:['nada'],pacc:['nada'],sled:['classico']},
-  opt:{music:true,sfx:true,quality:'auto',voz:false},lf:{},eco:[],fun:{},cap:0,amz:{},amd:{},qz:{},pz:{},ended:false});
+  opt:{music:true,sfx:true,quality:'auto',voz:false,des:1},lf:{},eco:[],fun:{},cap:0,amz:{},amd:{},qz:{},pz:{},ended:false});
 let S=NEW();
 function load(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');if(o){const n=NEW();S={...n,...o,look:{...n.look,...o.look},bol:{...n.bol,...o.bol},own:{...n.own,...o.own},opt:{...n.opt,...o.opt}};if((o.v||0)<3&&S.look.hairCol==='#3b2219')S.look.hairCol='#ecbd4f';if(!o.v){if(S.bname==='Bolota')S.bname='Floco';if(S.bol.col==='#e9b872')S.bol.col='#e4f3fd';if(S.look.hat==='nada')S.look.hat='abafador';if(!S.own.hat.includes('abafador'))S.own.hat=[...S.own.hat,'abafador']}S.v=3}}catch(e){}}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
@@ -35,10 +35,10 @@ const Snd={ctx:null,area:'title',step:0,next:0,
       hurt(){T(330,.25,0,'sawtooth',.08,140)},ok(){[523,659,784].forEach((f,i)=>T(f,.2,i*.08))},win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>T(f,.32,i*.11))},
       open(){T(220,.4,0,'triangle',.2,440);T(440,.4,.15,'triangle',.15,880)},no(){T(220,.18);T(185,.25,.12)},pop(){T(700,.09,0,'sine',.2,1400)},tick(){T(880,.05,0,'sine',.08)},
       bounce(){T(240,.3,0,'sine',.25,900)},note(){T(p,.45,0,'triangle',.25)},talk(){T(420+Math.random()*160,.06,0,'triangle',.07)},buy(){[659,880,1175].forEach((f,i)=>T(f,.18,i*.07))},fall(){T(700,.5,0,'sine',.14,120)}})[n]?.()},
-  TUNES:{sled:[294,138,11],title:[262,96,1],town:[262,104,2],forest:[294,96,3],cave:[220,76,4],clouds:[330,100,5],factory:[262,126,6],snow:[294,90,7],castle:[233,112,8],boss:[196,136,9],night:[247,80,10],farol:[247,84,12],lar:[294,100,13]},
-  tick(){const c=this.ctx;if(!c||!S.opt.music||c.state!=='running')return;const[root,bpm,seed]=this.TUNES[this.area]||this.TUNES.town,beat=60/bpm/2;
+  TUNES:{sled:[294,138,11],title:[262,96,1],town:[262,104,2],forest:[294,96,3],cave:[220,76,4],clouds:[330,100,5],factory:[262,126,6],snow:[294,90,7],castle:[233,112,8],boss:[196,136,9],night:[247,80,10],farol:[247,84,12],lar:[294,100,13],torre:[277,92,17],festa:[262,132,21],nevoa:[185,72,24]},
+  tick(){const c=this.ctx;if(!c||!S.opt.music||c.state!=='running')return;const A0=/quiz|pz/.test($('modal').hidden?'':$('modal').className)?'torre':ride?.festa?'festa':W.type==='town'&&(TOWN?.fogk??1)<.7?'nevoa':this.area,[root,bpm,seed]=this.TUNES[A0]||this.TUNES.town,beat=60/bpm/2;
     if(this.next<c.currentTime-1)this.next=c.currentTime+.05;
-    if(this.seed!==seed){this.seed=seed;this.step=0;const r=RNG(seed*771),sc=seed===9||seed===4||seed===8?[0,3,5,7,10,12,15,17]:[0,2,4,7,9,12,14,16];
+    if(this.seed!==seed){this.seed=seed;this.step=0;const r=RNG(seed*771),sc=seed===24||seed===9||seed===4||seed===8?[0,3,5,7,10,12,15,17]:[0,2,4,7,9,12,14,16];
       const mk=()=>{let p=3;return Array.from({length:16},(_,i)=>{p=clamp(p+r.int(-2,2),0,7);return r()<(i%2?.38:.82)?sc[p]:null})};const A=mk(),B=mk();
       this.mel=[...A,...A,...B,...A];this.ch=r.pick([[0,9,5,7],[0,5,9,7],[0,7,9,5]]);if(sc[1]===3)this.ch=r.pick([[0,8,3,10],[0,5,8,7]])}
     while(this.next<c.currentTime+.25){const s=this.step%64,t=this.next,F=n=>root*Math.pow(2,n/12),b=this.ch[Math.floor(s/16)];
@@ -58,7 +58,7 @@ Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:
 scene.add(hemi,sun,sun.target);
 const glow=[0,1].map(()=>{const p=new THREE.PointLight('#cfe2ff',0,16,1.3);scene.add(p);return p});
 let PR=1;function resize(){const w=innerWidth,h=innerHeight;PR=Math.min(devicePixelRatio||1,S.opt.quality==='leve'?.8:S.opt.quality==='linda'?2:autoPR);renderer.setPixelRatio(PR);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();post.on=S.opt.quality==='linda'||(S.opt.quality==='auto'&&!noPost);sizePost();sun.castShadow=S.opt.quality!=='leve'&&!(S.opt.quality==='auto'&&noShadow)}
-let autoPR=1.5,noShadow=false,noPost=false;addEventListener('resize',()=>resize());
+let autoPR=matchMedia('(pointer:coarse)').matches?1.25:1.5,noShadow=false,noPost=false;try{const a=JSON.parse(localStorage.getItem('valebrisa-gfx')||'null');if(a)[autoPR,noShadow,noPost]=a}catch{}addEventListener('resize',()=>resize());
 
 const grad=new THREE.DataTexture(new Uint8Array([70,165,225,255]),4,1,THREE.RedFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
 const VMAT=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad});

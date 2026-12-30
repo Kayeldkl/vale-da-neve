@@ -66,7 +66,7 @@ function coruja(){const c=UI.open('mid',`<h2>Pergunte à Dona Coruja</h2><p clas
   ['O que eu faço agora?','O que eu já fiz?','Como meu pet evolui?','Como ganho brilhos?'].forEach(t=>{const b=el('button','alt',t);b.onclick=()=>{inp.value=t;ask(t)};c.querySelector('.chips').append(b)});c.querySelector('form').onsubmit=e=>{e.preventDefault();ask(inp.value)};c.querySelector('#no').onclick=()=>UI.close()}
 NPCS.push({id:'coruja',n:'Dona Coruja',x:-3.6,z:14.6,owl:1});
 // ajuste de dificuldade: aprende com as tentativas
-const folga=k=>1+(S.ease?.[k]||0)*.16;const errou=k=>{S.ease??={};S.ease[k]=Math.min(4,(S.ease[k]||0)+1)},acertou=k=>{if(S.ease?.[k])S.ease[k]=Math.max(0,S.ease[k]-.5)};
+const folga=k=>(1+(S.ease?.[k]||0)*.16)*[1.35,1,.85][S.opt.des??1];const errou=k=>{S.ease??={};S.ease[k]=Math.min(4,(S.ease[k]||0)+1)},acertou=k=>{if(S.ease?.[k])S.ease[k]=Math.max(0,S.ease[k]-.5)};
 
 // ───────── Foto ─────────
 function foto(){if(W.type!=='town'||ms||race||ride)return UI.toast('Dá para tirar fotos quando vocês estão passeando na cidade.');const h=G2.heroes[0],o=G2.heroes[1];h.setMount('nada');o.setMount('nada');let y=0;const POSE=['Tchau!','Dança','Salto','Calminha'];let k=0;h.yaw=0;o.place(h.pos.x-1.25,terrain(h.pos.x-1.25,h.pos.z-.2)+.02,h.pos.z-.2);o.yaw=.2;h.stay=o.stay=true;shopCam={h,o,foto:1};

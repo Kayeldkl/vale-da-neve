@@ -99,6 +99,11 @@ function buildTown(){const w={type:'town',solids:[],targets:[],acts:[],ground:te
   // natureza
   let n=0;for(let i=0;i<900&&n<330;i++){const a=r()*TAU,d=20+Math.sqrt(r())*72,x=Math.sin(a)*d,z=Math.cos(a)*d;if(pathD(x,z)<3.6)continue;if(FLATS.some((f,j)=>Math.hypot(x-f[0],z-f[1])<(j?f[2]*.85:0)))continue;if(sol.some(s=>Math.abs(s.x-x)<s.hx+1.6&&Math.abs(s.z-z)<s.hz+2.2))continue;const s=r.range(.8,1.5),y=terrain(x,z);tree(b,biome(x,z),x,y-.05,z,s,r());sol.push({x,y:y+1,z,hx:.32*s,hy:1.8,hz:.32*s,tree:1});n++}
   for(let i=0;i<420;i++){const a=r()*TAU,d=14+Math.sqrt(r())*80,x=Math.sin(a)*d,z=Math.cos(a)*d;if(pathD(x,z)<2.2||Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+.5)continue;const y=terrain(x,z),k=biome(x,z);if(k==='snow'){b.add(G.sph,'#ffffff',x,y,z,.5,.18,.5);continue}b.add(G.cone5,'#a5e2f8',x,y+.14,z,.1,.42,.1,0,0,.2);b.add(G.lo,r.pick(['#8fdcf5','#d5f3ff','#b7a9f5']),x+.12,y+.2,z,.12)}
+  // chão vivo: florzinhas de gelo, tufos e pedrinhas onde a neve ficava vazia
+  const FL=['#ffc3dd','#c9b6ff','#ffe9a0','#a8f0e0'];for(let i=0,m=0;i<2600&&m<620;i++){const f=i%3?null:FLATS[1+Math.floor(r()*(FLATS.length-1))],a=r()*TAU,d=f?f[2]*(.35+r()*.8):16+Math.sqrt(r())*76,x=(f?f[0]:0)+Math.sin(a)*d,z=(f?f[1]:0)+Math.cos(a)*d;if(Math.hypot(x,z)>94||pathD(x,z)<1.9||Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+1.2||sol.some(s=>Math.abs(s.x-x)<s.hx+.5&&Math.abs(s.z-z)<s.hz+.5))continue;m++;const y=terrain(x,z),k=r();
+    if(k<.5){const c=FL[Math.floor(r()*4)];for(let q=0;q<3;q++){const u=x+Math.sin(q*2.1+k*9)*.34*(q?1:0),v=z+Math.cos(q*2.1+k*9)*.34*(q?1:0),h=.34+r()*.26;b.add(G.cone5,'#5fb89c',u,y+h/2,v,.045,h,.045);for(let j=0;j<5;j++)b.add(G.oct,c,u+Math.sin(j*1.257)*.13,y+h,v+Math.cos(j*1.257)*.13,.1,.045,.1);b.add(G.oct,'#ffd35c',u,y+h+.04,v,.065)}}
+    else if(k<.82)for(let j=0;j<5;j++)b.add(G.cone5,j%2?'#6fcbb0':'#a5e8d8',x+(j-2)*.1,y+.22,z+(j%2)*.1,.06,.42+(j%3)*.12,.06,0,0,(2-j)*.2);
+    else b.add(G.lo,'#a9bbe0',x,y+.08,z,.22+r()*.16,.17,.2)}
   // montanhas ao longe
   for(let i=0;i<26;i++){const a=i/26*TAU+.1,d=150+r()*40,s=r.range(14,30);b.add(G.cone5,i%2?'#9fc3e6':'#8bb1dc',Math.sin(a)*d,s*.45-3,Math.cos(a)*d,s*1.1,s*1.3,s*1.1,0,r()*3);b.add(G.cone5,'#ffffff',Math.sin(a)*d,s*.45-3+s*.42,Math.cos(a)*d,s*.4,s*.47,s*.4,0,r()*3)}
   buildLife(w,b);g.add(b.chunks());spawnLife(w);

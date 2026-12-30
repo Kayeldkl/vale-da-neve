@@ -59,9 +59,9 @@ function buildNina(L){
   const head=part(b=>{const Y=0;b.vary=H;
     b.add(G.sph,sk,0,Y,0,.36,.35,.35);[1,-1].forEach(s=>{b.add(G.sph,sk,.35*s,Y-.03,0,.06,.08,.05);
       b.add(G.sph,'#ffffff',.138*s,Y-.012,.298,.086,.1,.052);b.add(G.sph,EY,.131*s,Y-.014,.334,.062,.08,.026);b.add(G.sph,EL,.131*s,Y-.046,.343,.044,.036,.02);b.add(G.sph,'#1d1626',.13*s,Y-.01,.349,.034,.05,.018);b.add(G.sph,'#ffffff',.13*s+.021,Y+.022,.363,.021,.025,.01);b.add(G.sph,'#ffffff',.13*s-.02,Y-.044,.362,.011,.013,.008);
-      b.add(G.sph,'#33221f',.142*s,Y+.077,.322,.083,.017,.034,.25,0,-.16*s);[[.21,.075,.7],[.222,.045,1]].forEach(q=>b.add(G.cone5,'#33221f',q[0]*s,Y+q[1],.29,.012,.055,.012,.5,0,-q[2]*s));
-      b.add(G.sph,BL,.222*s,Y-.112,.262,.062,.036,.03);b.add(G.sph,HB,.14*s,Y+.135,.312,.06,.015,.022,0,0,-.18*s)});
-    b.add(G.sph,new Color(sk).multiplyScalar(.86).getHex(THREE.SRGBColorSpace),0,Y-.07,.348,.03,.024,.025);b.add(G.smile,'#a8404c',0,Y-.118,.322,.062,.042,.05,.18);b.add(G.sph,'#f08a86',0,Y-.156,.318,.03,.011,.012);[1,-1].forEach(s=>b.add(G.sph,BL,.068*s,Y-.116,.318,.014,.012,.01));
+      b.add(G.sph,'#33221f',.142*s,Y+.079,.322,.08,.0115,.03,.25,0,.05*s);[[.21,.075,.7],[.222,.045,1]].forEach(q=>b.add(G.cone5,'#33221f',q[0]*s,Y+q[1],.29,.012,.055,.012,.5,0,-q[2]*s));
+      b.add(G.sph,BL,.222*s,Y-.112,.262,.062,.036,.03);b.add(G.sph,HB,.15*s,Y+.15,.306,.05,.012,.02,0,0,-.04*s)});
+    b.add(G.sph,new Color(sk).multiplyScalar(.86).getHex(THREE.SRGBColorSpace),0,Y-.07,.348,.03,.024,.025);b.add(G.smile,'#a8404c',0,Y-.112,.322,.076,.05,.05,.18);b.add(G.sph,'#f08a86',0,Y-.156,.318,.03,.011,.012);[1,-1].forEach(s=>b.add(G.sph,BL,.068*s,Y-.116,.318,.014,.012,.01));
     if(L.face==='sardas')[1,-1].forEach(s=>[[.17,-.09],[.22,-.07],[.2,-.12]].forEach(q=>b.add(G.sph,'#a8633f',q[0]*s,Y+q[1],.31-q[0]*.12,.011)));
     if(L.face==='oculos'){[1,-1].forEach(s=>b.add(G.tor,'#ef5b63',.135*s,Y-.01,.36,.095,.095,.1));b.box('#ef5b63',0,Y,.37,.07,.02,.02)}
     if(L.face==='estrela'){[1,-1].forEach(s=>b.add(G.star,'#ffc145',.14*s,Y,.365,.11,.11,.06));b.box('#ffc145',0,Y,.37,.08,.025,.02)}
@@ -146,8 +146,8 @@ class Hero{constructor(kind){this.kind=kind;this.root=new Group();scene.add(this
     if(best)this.yaw=Math.atan2(best.x-this.pos.x,best.z-this.pos.z);
     if(nin){const n=1+(S.tal.brilho||0);for(let i=0;i<n;i++){const a=this.yaw+(i-(n-1)/2)*.26;shots.push(newShot(this.pos.x+Math.sin(a)*.4,this.pos.y+.75,this.pos.z+Math.cos(a)*.4,a,best))}Snd.fx('star')}
     else{this.dash=.26;this.hitset=new Set();Snd.fx('dash')}}
-  hurt(fx,fz){if(this.inv>0||this.bub.visible)return;if(pw('pro')>=2&&shieldCd<=0){shieldCd=16;this.inv=1.2;Snd.fx('open');puff(this.pos.x,this.pos.y+.8,this.pos.z,'#9fe0fa',30,5,.16);UI.toast(petOf(S.pet).name+' protegeu '+this.name+' com um escudo!');return}this.inv=1.6;this.hp--;const d=Math.hypot(this.pos.x-fx,this.pos.z-fz)||1;this.kx=(this.pos.x-fx)/d*7;this.kz=(this.pos.z-fz)/d*7;this.v.y=5;this.ground=false;Snd.fx('hurt');puff(this.pos.x,this.pos.y+.8,this.pos.z,'#ff7f6e',10);UI.hearts();
-    if(this.hp<=0){this.hp=this.maxhp;UI.hearts();UI.toast(this.name+' precisou respirar. Corações cheios de novo!');W.rescue?.(this)}}
+  hurt(fx,fz){if(this.inv>0||this.bub.visible)return;if(pw('pro')>=2&&shieldCd<=0){shieldCd=16;this.inv=1.2;Snd.fx('open');puff(this.pos.x,this.pos.y+.8,this.pos.z,'#9fe0fa',30,5,.16);UI.toast(petOf(S.pet).name+' protegeu '+this.name+' com um escudo!');return}this.inv=[2.6,1.6,1.3][S.opt.des??1];this.hp--;const d=Math.hypot(this.pos.x-fx,this.pos.z-fz)||1;this.kx=(this.pos.x-fx)/d*7;this.kz=(this.pos.z-fz)/d*7;this.v.y=5;this.ground=false;Snd.fx('hurt');puff(this.pos.x,this.pos.y+.8,this.pos.z,'#ff7f6e',10);UI.hearts();
+    if(this.hp<=0){errou('fase');this.hp=this.maxhp;UI.hearts();UI.toast(this.name+' precisou respirar. Corações cheios de novo!');W.rescue?.(this)}}
   move(dt,ix,iz){ // ix,iz já no mundo
     this.t+=dt;this.cd-=dt;this.inv-=dt;this.pose-=dt;const m=Math.hypot(ix,iz);if(m>1){ix/=m;iz/=m}
     const riding=this.mnt&&this.mnt.visible,sp=(riding?11.5:5.6)*(1+.1*(S.tal.pes||0))*(this.carry?.85:1);
