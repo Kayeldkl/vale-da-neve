@@ -65,7 +65,7 @@ const po=new THREE.Points(poG,poM);po.frustumCulled=false;scene.add(po);
 
 let envT='';
 function luzHD(){const dg=W.type==='dungeon',lar=W.type==='lar'&&W.key!=='quintal',n=U.uNight.value,dk=dg?(W.T.dark||0):0,k=dk>.3?'gruta':n>.5?'noite':'dia';if(k!==envT){envT=k;scene.environment=ENV[k]}
-  scene.environmentIntensity=k==='dia'?lerp(.62,.5,Math.min(1,n*2)):k==='noite'?lerp(.75,1.05,(n-.5)*2):1;HU.uTime.value=U.uTime.value;HU.uNight.value=lar?.55:Math.max(n,dk);HU.uSnow.value=lar?0:1;
+  scene.environmentIntensity=k==='dia'?lerp(.62,.5,Math.min(1,n*2)):k==='noite'?lerp(.75,1.05,(n-.5)*2):1;HU.uTime.value=U.uTime.value;HU.uNight.value=lar?.55:Math.max(n,dk);HU.uSnow.value=lar?0:dg?(W.T.nv??1):1;
   const h=G2.act?.pos;if(W.group&&h){const L=luzesDe(W.group);if(L.length){L.forEach(l=>l.d=(l.x-h.x)**2+(l.z-h.z)**2);fL=L.slice().sort((a,b)=>a.d-b.d).slice(0,QG.luzes)}else fL=[]}
   const f=lar?.5:Math.max(n,dg?Math.max(.35,dk):0),t=U.uTime.value;fogo.forEach((p,i)=>{const l=fL[i];if(l){p.position.copy(l);p.position.y+=.05;p.intensity=16*f*(.9+.1*Math.sin(t*11+i*4)*Math.sin(t*7.3+i))}else p.intensity=0;p.visible=i<QG.luzes;p.castShadow=!!QG.pontos&&i===0&&f>.3;hdL[i].copy(l||hdL[i].set(0,-99,0))});hdC.uniforms.lf.value=f>.05?f:0;
   poM.uniforms.c.value.copy(camera.position).addScaledVector(camera.getWorldDirection(VVh),9);poM.uniforms.h.value=innerHeight*PR;poM.uniforms.br.value=Math.max(dk,n)*(fL.length?1:.3);po.visible=!lar&&!!QG.post}
