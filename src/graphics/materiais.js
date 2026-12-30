@@ -2,7 +2,7 @@
 const HU={tA:{value:null},tB:{value:null},uTime:{value:0},uNight:{value:0},uSnow:{value:1},uAl:{value:1}};
 const HDEF={HQ:1};
 //          liso neve pedra madei metal tecid couro pelo  pena escam pele  gelo cabel telha rebo  folha calca borda
-const ESCT=[1.2, .45, .34,  .55,  2.2,  4.2,  4.6,  4.6,  2.6, 3.4,  5.0,  .6,  4.2,  .5,   .4,   1.2,  .42,  4.0];
+const ESCT=[1.2, .45, .34,  .55,  2.2,  4.2,  4.6,  4.6,  2.6, 3.4,  5.0,  .6,  4.2,  .5,   .4,   1.2,  .42,  4.0, 4.4];
 const GLSLT=`uniform mediump sampler2DArray tA,tB;uniform float uTime,uNight,uSnow,uAl;
 const float ESCT[${TPN}]=float[${TPN}](${ESCT.map(v=>v.toFixed(3)).join()});
 float hh1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -50,7 +50,7 @@ function hdPatch(m,chao){m.defines={...m.defines,...HDEF};m.onBeforeCompile=s=>{
    .replace('#include <opaque_fragment>',`
    {vec3 Vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,Vd),0.,1.),3.),dist=length(vViewPosition),luz=mix(1.,.35,uNight);
    if(code<5.){
-    if(tk==5||tk==7||tk==12||tk==8||tk==17)outgoingLight+=diffuseColor.rgb*fr*luz*.75+vec3(.03)*fr;
+    if(tk==5||tk==7||tk==12||tk==8||tk==17||tk==18)outgoingLight+=diffuseColor.rgb*fr*luz*.75+vec3(.03)*fr;
     if(tk==10)outgoingLight+=diffuseColor.rgb*vec3(1.,.42,.30)*(.10+.22*fr)*luz;
     if(tk==11){outgoingLight+=diffuseColor.rgb*(.22+.5*fr)*luz;}
     if(tk==12){vec3 T=normalize(normalMatrix*vec3(0.,1.,0.));vec3 Hh=normalize(Vd+normalize(vec3(.3,.8,.5)));float th=dot(normalize(T+normal*(hB.z-.7)*.6),Hh);outgoingLight+=diffuseColor.rgb*pow(max(0.,1.-th*th),40.)*.9*luz;}

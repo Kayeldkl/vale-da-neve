@@ -2,8 +2,8 @@
 // Cada material vira uma camada de duas texturas em lista (DataArrayTexture):
 //   A = cor (0,5 é neutro, multiplica a cor do vértice) + rugosidade
 //   B = relevo (normal xy) + cavidade + metal
-const TP={liso:0,neve:1,pedra:2,madeira:3,metal:4,tecido:5,couro:6,pelo:7,pena:8,escama:9,pele:10,gelo:11,cabelo:12,telha:13,reboco:14,folha:15,calcada:16,bordado:17};
-const TPN=18;
+const TP={liso:0,neve:1,pedra:2,madeira:3,metal:4,tecido:5,couro:6,pelo:7,pena:8,escama:9,pele:10,gelo:11,cabelo:12,telha:13,reboco:14,folha:15,calcada:16,bordado:17,pelucia:18};
+const TPN=19;
 function pbrTextures(N){
   // ruído que se repete sem emenda
   const P=256,perm=new Uint8Array(512);{let s=1234567;const a=[...Array(256).keys()];for(let i=255;i>0;i--){s=(s*1103515245+12345)&0x7fffffff;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}for(let i=0;i<512;i++)perm[i]=a[i&255]}
@@ -26,13 +26,14 @@ function pbrTextures(N){
   M[TP.cabelo]=(u,v)=>{const w=(fb(u,v,2,2,4)-.5)*.05,a=vn(u+w,v,96,3,1),b=vn(u+w,v,40,2,6),c=.3+a*.2+b*.2;return[a*.5+b*.5,c*1.02,c,c*.95,.42+a*.16,0]};
   M[TP.pena]=(u,v)=>{const R=8,W=6;let best=[0,0,0,0];for(let k=1;k>=0;k--){const y=v*R+k,j=Math.floor(y),x=u*W+(j%2?.5:0),i=Math.floor(x),a=(x-i-.5)*2,b=(y-j+ (k?0:0)),L=b/1.0,ed=Math.sqrt(Math.max(0,1-a*a))*.95;if(!k||L<ed){}const inn=L<.25+ed*.75?1:0;if(inn||!k){const ra=st(.0,.09,Math.abs(a)),bar=.5+.5*Math.sin((b*7+Math.abs(a)*3)*6.283),h=(1-Math.abs(a)*.35)*(.45+L*.45),c=(.36+bar*.06+L*.16)*(.86+.14*ra)*(.93+.14*rnd(mod(i,W),mod(j,R),3));best=[h+(1-ra)*.12,c,c,c*1.01]}}return[...best,.62,0]};
   M[TP.escama]=(u,v)=>{const R=12,W=10,y=v*R,j=Math.floor(y),x=u*W+(j%2?.5:0),i=Math.floor(x),a=(x-i-.5)*2,b=y-j,r=Math.hypot(a*.8,b*1.05),h=cl(1.15-r)*.9,id=rnd(mod(i,W),j,1),ri=st(.75,1,r),c=(.42+id*.12)*(1-ri*.45);return[h+vn(u,v,40)*.06,c,c*1.02,c*1.01,.32+ri*.35,.12]};
+  M[TP.pelucia]=(u,v)=>{const w=(fb(u,v,4,3,11)-.5)*.10,w2=(fb(u,v,5,2,15)-.5)*.05,f=vn(u+w,v+w2,52,15,31)*.55+vn(u-w,v,84,26,37)*.45,k=fb(u,v,9,3,41);return[f*.62+k*.38,.445+f*.075+k*.035,.443+f*.075+k*.035,.440+f*.074+k*.035,.90,0]};
   M[TP.pele]=(u,v)=>{const n=fb(u,v,4,3);return[n*.2,.5+n*.01,.498,.497,.46+n*.08,0]};
   M[TP.gelo]=(u,v)=>{const a=vor(u,v,4),b=vor(u,v,9,3),n=fb(u,v,5,4),ck=1-st(0,.05,a[1]-a[0]),c2=1-st(0,.035,b[1]-b[0]),c=.44+n*.1+ck*.12+c2*.05;return[n*.5-ck*.15,c*.97,c,c*1.03,.1+ck*.3+n*.1,0]};
   M[TP.telha]=(u,v)=>{const R=8,W=6,y=v*R,j=Math.floor(y),x=u*W+(j%2?.5:0),i=Math.floor(x),a=x-i,b=1-(y-j),id=rnd(mod(i,W),j,2),e=Math.min(a,1-a),g=st(.02,.07,e),n=fb(u,v,16,3),c=(.36+id*.2+n*.08)*(.6+.4*g)*(.72+.28*st(0,.16,1-b));return[(b*.75+.2)*g+n*.08,c,c,c,.66+n*.2,0]};
   M[TP.reboco]=(u,v)=>{const n=fb(u,v,6,5),t=fb(u,v,24,3,8),c=.43+n*.1+t*.04;return[n*.5+t*.35,c*1.01,c,c*.98,.9,0]};
   M[TP.folha]=(u,v)=>{const n=fb(u,v,14,4),s=vn(u,v,60,20,2),c=.3+n*.2+s*.2;return[n*.6+s*.5,c*.95,c*1.03,c*.95,.78,0]};
   M[TP.calcada]=(u,v)=>{const a=vor(u,v,6,1),e=st(.03,.2,a[1]-a[0]),n=fb(u,v,8,4),h=e*(.8-a[0]*.5+n*.2),sn=1-e,c=(.38+a[2]*.14+n*.1)*e+.56*sn;return[h,c*.99,c,c*1.02,.72+sn*.15,0]};
-  const amp=[.6,1.1,2.6,1.8,.5,1.5,1.5,1.7,1.9,2.2,.12,.7,1.5,2.4,1.1,1.8,2.4,1.5],cav=[.1,.12,.55,.5,.2,.35,.4,.4,.45,.55,0,.15,.5,.55,.25,.5,.55,.35],S=N*N,A=new Uint8Array(S*4*TPN),B=new Uint8Array(S*4*TPN),H=new Float32Array(S);
+  const amp=[.6,1.1,2.6,1.8,.5,1.5,1.5,1.7,1.9,2.2,.12,.7,1.5,2.4,1.1,1.8,2.4,1.5,1.05],cav=[.1,.12,.55,.5,.2,.35,.4,.4,.45,.55,0,.15,.5,.55,.25,.5,.55,.35,.30],S=N*N,A=new Uint8Array(S*4*TPN),B=new Uint8Array(S*4*TPN),H=new Float32Array(S);
   for(let k=0;k<TPN;k++){const o=k*S*4,f=M[k];let mn=9,mx=-9,q=0;for(let j=0;j<N;j++)for(let i=0;i<N;i++,q++){const r=f(i/N,j/N);H[q]=r[0];if(r[0]<mn)mn=r[0];if(r[0]>mx)mx=r[0];const p=o+q*4;A[p]=cl(r[1])*255;A[p+1]=cl(r[2])*255;A[p+2]=cl(r[3])*255;A[p+3]=cl(r[4])*255;B[p+3]=cl(r[5])*255}
     const s=amp[k]*N/64;q=0;for(let j=0;j<N;j++){const ju=((j+1)%N)*N,jd=((j+N-1)%N)*N;for(let i=0;i<N;i++,q++){const x=(H[j*N+(i+N-1)%N]-H[j*N+(i+1)%N])*s,y=(H[jd+i]-H[ju+i])*s,l=1/Math.sqrt(x*x+y*y+1),p=o+q*4;B[p]=(x*l*.5+.5)*255;B[p+1]=(y*l*.5+.5)*255;B[p+2]=(1-cav[k]+cav[k]*st(0,.55,(H[q]-mn)/(mx-mn||1)))*255}}}
   return[A,B].map(d=>{const t=new THREE.DataArrayTexture(d,N,N,TPN);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=N>256?8:2;t.needsUpdate=true;return t})}
