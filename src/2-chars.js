@@ -3,7 +3,7 @@ const SKINS=['#fbe0cc','#f1c39d','#d99a6c','#b87547','#8a5233','#5d3522'];
 const EYES=['#6f4526','#3f2a1c','#5a8a4a','#2f8f8a','#3f7fd0','#8a63c9','#b07a2e','#6b7a99'];
 const HAIRCOL=['#ecbd4f','#3b2219','#17131c','#7a4a25','#c98a3c','#f0d48a','#b8452f','#e87fb0','#7d5fd3','#3fa9c9','#58b36b','#eef0f7'];
 const FABRIC=['#ff7f6e','#ffc145','#6fcf97','#2fa8a0','#4d8df0','#8f6be0','#f28fc0','#ffffff','#3a2f4f'];
-const HAIR=[['cachos','Cachos'],['afro','Black power'],['coques','Dois coques'],['rabo','Rabo de cavalo'],['longo','Comprido'],['curto','Curtinho'],['tranca','Trança de lado']].map(([id,n])=>({id,n}));
+const HAIR=[['cachos','Cachos'],['afro','Black power'],['coques','Dois coques'],['rabo','Rabo de cavalo'],['longo','Comprido'],['curto','Curtinho'],['tranca','Trança de lado'],['maria','Maria-chiquinha'],['meio','Meio preso com laço'],['coroa','Coroa de trança']].map(([id,n])=>({id,n}));
 const it=(id,n,p,c,from)=>({id,n,p,c,from});
 const CAT={
  outfit:[it('jardineira','Casaco da aurora',0,'#ff8a5c'),it('vestido','Vestido rodado',30,'#ff7f6e'),it('bailarina','Bailarina',50,'#f28fc0'),it('inverno','Casaco fofinho',60,'#4d8df0'),it('pirata','Capitã pirata',60,'#c0392f'),it('melancia','Melancia',70),it('fada','Fada do jardim',80,'#6fcf97'),it('arcoiris','Arco-íris',90),it('astronauta','Astronauta',110,'#ff9f43'),it('sereia','Sereia',110,'#2fa8a0'),it('gala','Noite estrelada',150,'#3a3a8c'),it('rainha','Rainha do sol',200,'#ffc145'),
@@ -79,7 +79,7 @@ function buildNina(L){
     // chapéu
     const T=L.hat,y=Y+.36;
     if(T==='laco'){[1,-1].forEach(s=>b.add(G.cone,'#ff7f6e',.12*s,y+.06,.1,.12,.2,.07,0,0,Math.PI/2*s));b.add(G.sph,'#ffb3a8',0,y+.06,.12,.055)}
-    if(T==='abafador'){[1,-1].forEach(s=>{b.add(G.sph,'#8fe3f5',.385*s,Y,0,.09,.14,.14);b.add(G.lo,'#ffffff',.43*s,Y,0,.08,.12,.12)});b.add(G.tor,'#8fe3f5',0,Y+.05,-.03,.41,.42,.2)}
+    if(T==='abafador'){[1,-1].forEach(s=>{b.add(G.sph,'#8fe3f5',.385*s,Y,0,.09,.14,.14);b.add(G.lo,'#ffffff',.43*s,Y,0,.08,.12,.12)});mecha(b,[...Array(9)].map((_,i)=>{const a=-1.55+i/8*3.1;return[Math.sin(a)*.158,.031+Math.cos(a)*.166,-.024]}),()=>.0135,'#8fe3f5',TP.tecido,{n:20,m:8,ach:.7})}
     if(T==='gorro'){b.add(G.half,'#ff7f6e',0,y-.14,-.05,.43,.4,.41);b.add(G.tor,'#ffffff',0,y-.13,-.05,.41,.4,.45,Math.PI/2);b.add(G.lo,'#ffffff',0,y+.28,-.05,.13)}
     if(T==='flor'){for(let i=0;i<5;i++){const a=i/5*TAU;b.add(G.sph,'#ffffff',.26+Math.cos(a)*.08,Y+.24+Math.sin(a)*.08,.2,.06,.06,.035)}b.add(G.sph,'#ffc145',.26,Y+.24,.23,.05)}
     if(T==='palha'){b.add(G.cyl,'#f0cf85',0,y-.05,-.05,.62,.04,.62);b.add(G.half,'#f0cf85',0,y-.04,-.05,.36,.3,.36);b.add(G.tor,'#ef5b63',0,y,-.05,.355,.355,.3,Math.PI/2)}
