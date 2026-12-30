@@ -31,5 +31,9 @@ export function monta(){
   ["renderer.shadowMap.enabled=false;renderer.setViewport","const eI=thS.environment=ENV.dia;renderer.shadowMap.enabled=false;renderer.setRenderTarget(null);renderer.setViewport"]);
  const jogo=[g('pbrTextures'),mat.slice(0,k),core,mat.slice(k),gfx,g('imagem'),g('escultura'),ch,g('figuras'),town,...['3b-missions'].map(f),pets,feras,...['3d-sled','3e-more','3f-life','3g-saber','3h-lore','3i-lar','3j-brincar','3k-amigos','3l-mente','4-dungeon','4b-salas'].map(f),g('cenario'),main].join('\n');
  mkdirSync('nova',{recursive:true});
- w('nova/index.html',r('src/page.html','utf8').replace('@FONT@',()=>r('node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2').toString('base64')).replace('@THREE@',()=>t).replace('@GAME@',()=>troca(jogo,["s=.8+(i*7%5)*.16;tree(b,'snow'","s=(.8+(i*7%5)*.16)*(Math.cos(a)>.5?.36:1);tree(b,'snow'"],["location.hostname.endsWith('.github.io')","location.hostname.endsWith('.github.io')&&!location.pathname.includes('/nova/')"])))}
+ const pag=r('src/page.html','utf8').replace('@FONT@',()=>r('node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2').toString('base64')).replace('@THREE@',()=>t).replace('@GAME@',()=>troca(jogo,["s=.8+(i*7%5)*.16;tree(b,'snow'","s=(.8+(i*7%5)*.16)*(Math.cos(a)>.5?.36:1);tree(b,'snow'"],["location.hostname.endsWith('.github.io')","location.hostname.endsWith('.github.io')&&!location.pathname.includes('/nova/')"]));
+ w('nova/index.html',pag);
+ // jogo principal: o mesmo, mas com o progresso de sempre
+ const a=pag.indexOf("const SAVE='valebrisa-nova'"),z=pag.indexOf('}catch{}',a)+8;if(a<0||z<a)throw Error('chave do progresso');
+ mkdirSync('principal',{recursive:true});w('principal/index.html',pag.slice(0,a)+"const SAVE='valebrisa-1';"+pag.slice(z))}
 monta();

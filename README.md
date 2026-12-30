@@ -17,6 +17,6 @@ No link do GitHub, o jogo pode ser instalado na tela inicial do tablet e abre se
 
 O código fica em `src/`; a montagem gera o `index.html`.
 
-## Gráficos novos (prévia)
+## Gráficos
 
-`node build-nova.mjs` monta `nova/index.html`: o mesmo jogo com materiais, luz, personagens, bichos e arquitetura refeitos (`src/graphics`). A prévia guarda o progresso separado do jogo principal. Em Pausa, "Gráficos" alterna entre automático, Ultra, Alto e Médio.
+`node build-nova.mjs` monta o jogo publicado: `principal/index.html`, que é copiado para `index.html`, e `nova/index.html`, uma prévia com progresso separado. Materiais, luz, personagens, bichos e arquitetura ficam em `src/graphics`. Em Pausa, "Gráficos" alterna entre automático, Ultra, Alto e Médio. O `build.mjs` ainda monta a versão antiga, sem essa camada.
