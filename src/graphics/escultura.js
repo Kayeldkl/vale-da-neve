@@ -1,0 +1,27 @@
+// ───────── Escultura digital: formas orgânicas misturadas e viradas em malha ─────────
+const elp=(p,c,r)=>{const x=(p[0]-c[0])/r[0],y=(p[1]-c[1])/r[1],z=(p[2]-c[2])/r[2],k=Math.sqrt(x*x+y*y+z*z);if(k<1e-6)return-Math.min(...r);const a=x/r[0],b=y/r[1],d=z/r[2];return k*(k-1)/Math.sqrt(a*a+b*b+d*d)};
+const cap=(p,a,b,r0,r1=r0)=>{const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],px=p[0]-a[0],py=p[1]-a[1],pz=p[2]-a[2],h=clamp((px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz),0,1);return Math.hypot(px-bx*h,py-by*h,pz-bz*h)-(r0+(r1-r0)*h)};
+const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25},smax=(a,b,k)=>-smin(-a,-b,k);
+function esculpe(f,lo,hi,res){const s=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/res,n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/s)+1),[X,Y,Z]=n,D=new Float32Array(X*Y*Z),p=[0,0,0];let q=0;
+  for(let k=0;k<Z;k++)for(let j=0;j<Y;j++)for(let i=0;i<X;i++){p[0]=lo[0]+i*s;p[1]=lo[1]+j*s;p[2]=lo[2]+k*s;D[q++]=f(p)}
+  const id=new Int32Array(X*Y*Z).fill(-1),V=[],at=(i,j,k)=>i+X*(j+Y*k),E=[[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];
+  for(let k=0;k<Z-1;k++)for(let j=0;j<Y-1;j++)for(let i=0;i<X-1;i++){const c=[];let m=0;for(let a=0;a<8;a++){const d=D[at(i+(a&1),j+(a>>1&1),k+(a>>2))];c.push(d);if(d<0)m|=1<<a}if(!m||m===255)continue;let x=0,y=0,z=0,t=0;for(const[a,b]of E){const A=c[a],B=c[b];if(A<0===B<0)continue;const u=A/(A-B);x+=(a&1)+((b&1)-(a&1))*u;y+=(a>>1&1)+((b>>1&1)-(a>>1&1))*u;z+=(a>>2)+((b>>2)-(a>>2))*u;t++}id[at(i,j,k)]=V.length/3;V.push(lo[0]+(i+x/t)*s,lo[1]+(j+y/t)*s,lo[2]+(k+z/t)*s)}
+  const N=[],e=s*.6;for(let i=0;i<V.length;i+=3){const v=[V[i],V[i+1],V[i+2]],g=[0,1,2].map(a=>{const u=[...v],w=[...v];u[a]+=e;w[a]-=e;return f(u)-f(w)}),l=Math.hypot(...g)||1;N.push(g[0]/l,g[1]/l,g[2]/l)}
+  const P=[],Q=[],tri=(a,b,c)=>{for(const v of[a,b,c]){P.push(V[v*3],V[v*3+1],V[v*3+2]);Q.push(N[v*3],N[v*3+1],N[v*3+2])}},quad=(a,b,c,d,fl)=>{if(Math.min(a,b,c,d)<0)return;if(fl){tri(a,c,b);tri(a,d,c)}else{tri(a,b,c);tri(a,c,d)}};
+  for(let k=1;k<Z-1;k++)for(let j=1;j<Y-1;j++)for(let i=1;i<X-1;i++){const d=D[at(i,j,k)]<0;if(d!==D[at(i+1,j,k)]<0)quad(id[at(i,j-1,k-1)],id[at(i,j,k-1)],id[at(i,j,k)],id[at(i,j-1,k)],!d);if(d!==D[at(i,j+1,k)]<0)quad(id[at(i-1,j,k-1)],id[at(i-1,j,k)],id[at(i,j,k)],id[at(i,j,k-1)],!d);if(d!==D[at(i,j,k+1)]<0)quad(id[at(i-1,j-1,k)],id[at(i,j-1,k)],id[at(i,j,k)],id[at(i-1,j,k)],!d)}
+  return{P,N:Q}}
+const ESCUL={},guarda=(k,f)=>ESCUL[k]??=f();
+// tubo afinado ao longo de uma curva: mechas, caudas, pernas, chifres
+// no celular (Médio) quem não é a Ana usa malhas mais leves
+const LEVE=()=>!Batch.hi&&nivel()==='medio';
+function mecha(b,pts,w,col,t,o={}){const lv=LEVE(),n0=o.n||(pts.length>3?10:7),m0=o.m||(Batch.hi?7:5),n=lv?Math.max(3,Math.ceil(n0*.6)):n0,m=lv?Math.max(3,Math.ceil(m0*.7)):m0,ach=o.ach??.6,c=new THREE.CatmullRomCurve3(pts.map(p=>new Vector3(...p))),P=[],N=[],R=[],up=new Vector3(...(o.up||[0,0,1])),T=new Vector3(),A=new Vector3(),B=new Vector3(),C=new Vector3(),W=typeof w==='function'?w:u=>w*Math.pow(Math.sin(Math.min(1,.12+u*.88)*Math.PI*.5+u*u*1.45),.7);
+  for(let i=0;i<=n;i++){const u=i/n;c.getPoint(u,C);c.getTangent(u,T);if(o.fora)up.set(C.x-o.fora[0],C.y-o.fora[1],C.z-o.fora[2]).normalize();A.crossVectors(T,up);if(A.lengthSq()<1e-6)A.set(1,0,0);A.normalize();B.crossVectors(A,T).normalize();const r=Math.max(.0008,W(u)),L=[];for(let j=0;j<=m;j++){const a=j/m*TAU,x=Math.cos(a),y=Math.sin(a);L.push([C.x+A.x*x*r+B.x*y*r*ach,C.y+A.y*x*r+B.y*y*r*ach,C.z+A.z*x*r+B.z*y*r*ach,...[A.x*x*ach+B.x*y,A.y*x*ach+B.y*y,A.z*x*ach+B.z*y]])}R.push(L)}
+  const v=q=>{P.push(q[0],q[1],q[2]);const l=Math.hypot(q[3],q[4],q[5])||1;N.push(q[3]/l,q[4]/l,q[5]/l)};for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=R[i][j],q=R[i+1][j],c1=R[i+1][j+1],d=R[i][j+1];v(a);v(q);v(c1);v(a);v(c1);v(d)}
+  if(W(1)>.005){const L=R[n],k=[C.x+T.x*W(1)*.55,C.y+T.y*W(1)*.55,C.z+T.z*W(1)*.55,T.x,T.y,T.z];for(let j=0;j<m;j++){v(L[j]);v(k);v(L[j+1])}}
+  return b.cru(P,N,col,t)}
+const tom=(c,k)=>{const q=new Color(c).multiplyScalar(k);return q.getHex(THREE.SRGBColorSpace)},mist=(a,b,t)=>new Color(a).lerp(new Color(b),t).getHex(THREE.SRGBColorSpace);
+// olho de verdade: branco, anel da íris, pupila e brilho úmido
+function olho(b,x,y,z,r,cor,yaw=0,ir=.58,pup=.42){const kk=Batch.hi?'olho':'olho0',g=G[kk]??=(()=>{const q=Batch.hi?new THREE.SphereGeometry(1,28,22):new THREE.SphereGeometry(1,14,10);q.rotateX(Math.PI/2);return q.toNonIndexed()})(),hs=new Color(cor).getHSL({h:0,s:0,l:0},THREE.SRGBColorSpace),viva=(s,l)=>new Color().setHSL(hs.h,clamp(hs.s*s,0,.95),clamp(l,0,.8),THREE.SRGBColorSpace),P=[],N=[],a=g.attributes.position.array,cs=Math.cos(yaw),sn=Math.sin(yaw),K=[],c0=new Color('#f6f3f0'),c1=viva(1.35,hs.l*1.05),c2=new Color(cor).multiplyScalar(.28),c3=new Color('#0b0910'),c4=viva(1.5,hs.l+.24),q=new Color();
+  for(let i=0;i<a.length;i+=3){const u=a[i],v=a[i+1],w=a[i+2],X=u*cs+w*sn,Z=-u*sn+w*cs;P.push(x+X*r,y+v*r,z+Z*r);N.push(X,v,Z);const e=Math.hypot(u,v)/ir;if(w<0||e>1.06)q.copy(c0).multiplyScalar(w<.35?.8:1);else if(e>.86)q.copy(c2);else if(e<pup)q.copy(c3);else q.copy(c1).lerp(c4,clamp((-v/ir)*.8+.12,0,.75)*(1-Math.abs(e-.62)*1.6));K.push(q.r,q.g,q.b)}
+  const n0=b.p.length;b.cru(P,N,'#ffffff',TP.pele);for(let i=0;i<K.length;i++)b.c[n0+i]=K[i];b.com(TP.liso,()=>b.add(G.lo,'OLHO',x+sn*r+r*.26*cs,y+r*.34,z+r*.93*cs,r*.13));return b}
+CODES.OLHO=50;CODES.RUNA=60;
