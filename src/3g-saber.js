@@ -4,7 +4,7 @@ const SYN={bicho:'pet',bichinho:'pet',animal:'pet',cachorro:'pet lobo',cao:'pet 
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const stem=t=>{if(t.length<4)return t;for(const[a,b]of[['coes','cao'],['oes','ao'],['aes','ao'],['ais','al'],['eis','el'],['inhos',''],['inhas',''],['inho',''],['inha',''],['mente',''],['ando',''],['endo',''],['indo',''],['ar',''],['er',''],['ir',''],['s','']])if(t.endsWith(a)&&t.length-a.length>2){t=t.slice(0,-a.length)+b;break}return t.length>4?t.replace(/[aeo]$/,''):t};
 const toks=s=>fold(s).split(/[^a-z0-9]+/).filter(t=>t&&!STOP.has(t)).flatMap(t=>[t,...(SYN[t]||'').split(' ').filter(Boolean)]).map(stem);
-const npcAt=id=>NPCS.find(n=>n.id===id),at_=(o,t)=>({x:o.x,z:o.z+(t||1.9)});
+const npcAt=id=>NPCS.find(n=>n.id===(MS[id]?.de||id)),at_=(o,t)=>({x:o.x,z:o.z+(t||1.9)});
 function livro(){const D=[],add=(q,a,go,on)=>D.push({q,a,go,on});const sh=k=>at_(SHOPS.find(s=>s.k===k),5.4);
   add('brilhos dinheiro ganhar juntar comprar pontos estrela amarela','Brilhos são as estrelinhas amarelas. Você ganha andando pelo Vale, nas missões, no mural, nas fases e nas descidas de trenó. As fases são as que mais dão!');
   add('roupa vestido atelie comprar amora','As roupas ficam no Ateliê da Amora. Dá para experimentar antes de comprar, e algumas só aparecem quando você acende uma lanterna.',sh('roupas'));
@@ -49,12 +49,12 @@ function buscar(q){const D=livro(),T=toks(q),N=D.length,docs=D.map(d=>{const t=[
   const near1=(a,b)=>a.length>4&&b.length>4&&a.slice(0,4)===b.slice(0,4)&&Math.abs(a.length-b.length)<3;const V=Object.keys(df);
   return D.map((d,i)=>{let s=0;for(const t0 of new Set(T)){const t=df[t0]?t0:V.find(v=>near1(v,t0));if(!t||!docs[i].f[t])continue;const f=docs[i].f[t],idf=Math.log(1+(N-df[t]+.5)/(df[t]+.5));s+=idf*f*2.4/(f+1.4*(.35+.65*docs[i].n/av))*(t===t0?1:.7)}return{...d,s:s*(d.on===false?.92:1)}}).filter(d=>d.s>1.6).sort((a,b)=>b.s-a.s)}
 // diário: o que ela fez, para os moradores lembrarem
-function lembrar(k,t){S.diary??=[];S.diary.unshift({k,t,d:Date.now()});S.diary.length=Math.min(S.diary.length,40);S.hist??={};S.hist[k]=(S.hist[k]||0)+1;const a=/^(q|ms):(.+)/.exec(k);if(a)amzMais(a[2],4)}
+function lembrar(k,t){S.diary??=[];S.diary.unshift({k,t,d:Date.now()});S.diary.length=Math.min(S.diary.length,40);S.hist??={};S.hist[k]=(S.hist[k]||0)+1;const a=/^(q|ms):(.+)/.exec(k);if(a)amzMais(MS[a[2]]?.de||a[2],4)}
 function fofoca(id){const D=(S.diary||[]).filter(d=>d.k!=='ms:'+id).slice(0,8);if(!D.length||Math.random()<.35)return null;const d=D[Math.floor(Math.random()*Math.min(4,D.length))],h=(Date.now()-d.d)/36e5,q=h<1?'agora há pouco':h<20?'hoje':h<44?'ontem':'outro dia';return['Fiquei sabendo que '+q+' você '+d.t+'! O Vale inteiro comentou.','É verdade que '+q+' você '+d.t+'? Que orgulho!','Todo mundo na praça contou: '+q+' você '+d.t+'!'][Math.floor(Math.random()*3)]}
 // sugestão: mistura o que falta, o que ela gosta e o que faz tempo que não joga
 function sugerir(){const L=[],H=S.hist||{},rec=(S.diary||[]).slice(0,4).map(d=>d.k),like=p=>Object.keys(H).filter(k=>k.startsWith(p)).reduce((a,k)=>a+H[k],0),T=1+like('ms:')+like('sled:')+like('fase:');const add=(k,t,go,s)=>L.push({k,t,go,s:s-(rec.includes(k)?3:0)+Math.random()*.8});
   const nx=DORDER.find(k=>!S.lamps[k]);if(nx)add('fase:'+nx,'acender a lanterna: '+DG[nx].n,{x:DG[nx].x,z:(DG[nx].pz||DG[nx].z)+4},1.9+like('fase:')/T);
-  for(const k in MS)add('ms:'+k,'fazer “'+MS[k].t+'”, com '+npcAt(k).n,at_(npcAt(k)),(qs(k)==='done'?.2:1.5)+like('ms:')/T);for(const k in QUESTS)if(qs(k)!=='done')add('q:'+k,'ajudar em “'+QUESTS[k].t+'”',at_(npcAt(k)),1.6);
+  for(const k in MS)if(!travada(k))add('ms:'+k,'fazer “'+MS[k].t+'”, com '+npcAt(k).n,at_(npcAt(k)),(qs(k)==='done'?.2:1.5)+like('ms:')/T);for(const k in QUESTS)if(qs(k)!=='done')add('q:'+k,'ajudar em “'+QUESTS[k].t+'”',at_(npcAt(k)),1.6);
   for(const k in SL)add('sled:'+k,'descer a pista em “'+SL[k].t+'”',{x:-34,z:-29},(S.quests['sled-'+k]==='done'?.3:1.4)+like('sled:')/T);
   if(S.pet!=='nada'&&petOf(S.pet).pts)L.push({t:'escolher um poder novo para '+petOf(S.pet).name,go:null,pet:1,s:3.5});return L.sort((a,b)=>b.s-a.s)}
 function irPara(p){G2.heroes.forEach((h,i)=>h.place(p.x+i*1.2-.4,terrain(p.x+i*1.2-.4,p.z)+.1,p.z));camSnap=true;Snd.fx('open')}

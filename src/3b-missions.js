@@ -57,11 +57,11 @@ const MS={
 function mstart(id){if(race||ride)return;mstop();ms={id,t:0,objs:[],used:[]};MS[id].start();Snd.fx('open');UI.toast('Missão: '+MS[id].t)}
 function mstop(){if(!ms)return;MS[ms.id].end?.();TOWN.targets.length=0;ms.sol?.forEach(s=>{const i=TOWN.solids.indexOf(s);if(i>=0)TOWN.solids.splice(i,1)});ms.objs.forEach(o=>{TOWN.group.remove(o);o.traverse(q=>{if(q.isMesh&&q.material===VMAT)q.geometry.dispose()})});ms=null}
 function mpay(id){acertou(id);lembrar('ms:'+id,'completou “'+MS[id].t+'”');const first=qs(id)!=='done',r=first?MS[id].r:15;S.quests[id]='done';gain(r,1);addXP(first?30:10);ev('ms:'+id);Snd.fx('win');save();return r}
-function mdone(){const id=ms.id,n=NPCS.find(q=>q.id===id);G2.heroes.forEach(h=>puff(h.pos.x,h.pos.y+1.5,h.pos.z,PARTY,24,5,.15));mstop();const r=mpay(id);UI.say(n,[...MS[id].ok,'(+'+r+' brilhos)'])}
+function mdone(){const id=ms.id,n=npcAt(id);G2.heroes.forEach(h=>puff(h.pos.x,h.pos.y+1.5,h.pos.z,PARTY,24,5,.15));mstop();const r=mpay(id);UI.say(n,[...MS[id].ok,'(+'+r+' brilhos)'])}
 const nm=s=>s.replace('ANA',S.name).replace('FLOCO',S.bname).replace('primo do Floco','primo do '+S.bname);
 function talkM(n){const Q=MS[n.id],done=qs(n.id)==='done';if(race)return UI.toast('Termine a corrida primeiro!');
   if((n.id==='tuca'||n.id==='mel')&&S.pet==='nada')return UI.say(n,['Para esta missão você precisa de um pet! Escolha um na loja Bichos e Montarias.']);
-  if(ms){const a=MS[ms.id].t;return UI.say(n,[ms.id===n.id?'Está indo muito bem! Quer continuar?':'Você já está em outra missão: '+a+'.'],[['Continuar',()=>{}],['Desistir dela',()=>{mstop();UI.toast('Missão cancelada. Você pode tentar de novo quando quiser.')}]])}
+  if(ms){const a=MS[ms.id].t;return UI.say(n,[(MS[ms.id].de||ms.id)===n.id?'Está indo muito bem! Quer continuar?':'Você já está em outra missão: '+a+'.'],[['Continuar',()=>{}],['Desistir dela',()=>{mstop();UI.toast('Missão cancelada. Você pode tentar de novo quando quiser.')}]])}
   if(n.id==='gil'){const k=S.sculpt||0;return UI.say(n,k===0?['Dentro de cada bloco de gelo mora uma escultura. É só tirar o que sobra!','Olhe o modelo e quebre os quadradinhos que não fazem parte dele. Vamos fazer três para enfeitar a praça?']:k<3?['A escultura '+k+' já está na praça! Pronta para a próxima?']:['As três estão lindas na praça! Quer esculpir mais uma, só de brincadeira?'],[['Esculpir',()=>startMini('carve')],['Agora não',()=>{}]])}
   const ff=fofoca(n.id),vz=S.hist?.['ms:'+n.id]||0;UI.say(n,done?[...(ff?[ff]:[]),vz>2?'Já são '+vz+' vezes! Você virou especialista. Mais uma?':'Foi tão divertido! Quer brincar de novo? Desta vez muda tudo de lugar.']:Q.ask.map(nm),[[done?'De novo!':'Aceitar missão',()=>mstart(n.id)],['Agora não',()=>{}]])}
 

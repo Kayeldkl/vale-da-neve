@@ -1,5 +1,5 @@
 // ───────── Imagem: luz de cinema, reflexos, sombra de contato, névoa e brilho ─────────
-const NIVEL={medio:{dpr:1,sombra:1024,tex:256,hq:0,post:0,ao:0,luzes:2},alto:{dpr:1.5,sombra:2048,tex:256,hq:1,post:1,ao:8,luzes:3},ultra:{dpr:2,sombra:4096,tex:512,hq:1,post:1,ao:16,luzes:4,pontos:1}};
+const NIVEL={medio:{pr:[1,1.75],mp:3.2,longe:[52,185],gente:38,sombra:1536,tex:256,hq:0,post:0,ao:0,luzes:2},alto:{pr:[1.25,2.25],mp:6,longe:[62,215],gente:60,sombra:3072,tex:256,hq:1,post:1,ao:8,luzes:3},ultra:{pr:[1.75,3],mp:10,longe:[72,250],gente:85,sombra:4096,tex:512,hq:1,post:1,ao:16,luzes:4,pontos:1}};
 const TOQUE=matchMedia('(pointer:coarse)').matches;let autoN=TOQUE?'medio':'alto';try{const a=localStorage.getItem('valebrisa-gfx2');if(NIVEL[a])autoN=a}catch{}
 const nivel=()=>({leve:'medio',linda:'alto',medio:'medio',alto:'alto',ultra:'ultra'})[S.opt.quality]||autoN;
 let QG=null,texN=0;
@@ -11,11 +11,20 @@ function hdEnv(top,mid,chao,solC,forca){const s=new THREE.Scene(),m=new THREE.Sh
   const o=new Mesh(new THREE.SphereGeometry(10,48,32),m);s.add(o);const g=new THREE.PMREMGenerator(renderer),t=g.fromScene(s,.01).texture;g.dispose();m.dispose();return t}
 const ENV={dia:hdEnv('#4f9be8','#d8ecff','#c9d6ea','#fff0d0',42),noite:hdEnv('#0d1a4a','#3b4f9c','#26345f','#cfe0ff',12),gruta:hdEnv('#24408c','#4f78c9','#1d2c5c','#bfe0ff',9)};scene.environment=ENV.dia;
 
-function resize(){const k=nivel(),q=NIVEL[k],w=innerWidth,h=innerHeight;QG=q;PR=Math.min(devicePixelRatio||1,q.dpr,k==='ultra'?2:1.5);if(k==='medio'&&S.opt.quality==='auto'&&noPost)PR=Math.min(PR,.8);renderer.setPixelRatio(PR);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+function resize(){const k=nivel(),q=NIVEL[k],w=innerWidth,h=innerHeight;QG=q;PR=Math.min(clamp((devicePixelRatio||1)*(k==='ultra'?1.25:1),...q.pr),Math.sqrt(q.mp*1e6/Math.max(1,w*h)));if(S.opt.quality==='auto')PR=Math.max(Math.min(PR,.75),PR*RESN[resN]);renderer.setPixelRatio(PR);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   if(texN!==q.tex){texN=q.tex;HU.tA.value?.dispose();HU.tB.value?.dispose();[HU.tA.value,HU.tB.value]=pbrTextures(q.tex)}
+  for(const t of[HU.tA.value,HU.tB.value]){const n=q.hq?8:4;if(t.anisotropy!==n){t.anisotropy=n;t.needsUpdate=true}}
   HDM.forEach(m=>{if(m.defines.HQ!==q.hq){m.defines.HQ=q.hq;m.needsUpdate=true}});
   if(sun.shadow.mapSize.x!==q.sombra){sun.shadow.mapSize.set(q.sombra,q.sombra);sun.shadow.map?.dispose();sun.shadow.map=null}sun.castShadow=!(S.opt.quality==='auto'&&noShadow);sun.shadow.radius=q.pontos?2.4:1.8;
   post.on=!!q.post;sizePost()}
+// resolução que se ajusta sozinha: sobe enquanto o aparelho aguenta e desce se engasgar
+const RESN=[.5,.6,.7,.8,.9,1];let resN=TOQUE?3:4,escTeto=5,ajN=0,ajS=0,aj30=0,ajBom=0,ajAnt=0,ajFim=0,ajPula=0,ajMau=0;try{const a=JSON.parse(localStorage.getItem('valebrisa-gfx3')||'null');if(a&&RESN[a[0]])[resN,escTeto]=a}catch{}
+const longe=()=>QG?.longe||[45,165];
+function ajuste(raw){if(S.opt.quality!=='auto'||ajFim||!document.hasFocus()||document.hidden||raw>.4||UI.modal||G2.mode!=='play'){ajN=ajS=aj30=0;return}
+  if(ajPula>0){ajPula--;return}ajN++;ajS+=raw;if(Math.abs(raw-1/30)<.0011)aj30++;if(ajN<75)return;const a=ajS/ajN,preso=aj30/ajN>.85;ajN=ajS=aj30=0;const muda=()=>{ajPula=25;resize();try{localStorage.setItem('valebrisa-gfx3',JSON.stringify([resN,escTeto]));localStorage.setItem('valebrisa-gfx',JSON.stringify([autoPR,noShadow,noPost]));localStorage.setItem('valebrisa-gfx2',autoN)}catch{}};
+  if(preso&&!noShadow){ajBom=0;return}
+  if(a>.0285&&++ajMau<2)return;if(a>.0285){ajBom=ajMau=0;const ant=ajAnt;ajAnt=a;if(resN>0&&!(ant&&a>ant*.94)){escTeto=Math.max(0,resN-1);resN=escTeto;return muda()}ajAnt=0;if(autoN==='ultra'||autoN==='alto'){autoN='medio';resN=escTeto=3}else if(!noShadow)noShadow=true;else if(resN>0)resN=escTeto=0;else{ajFim=1;return}return muda()}
+  ajAnt=ajMau=0;if(a<.0190&&++ajBom>=4&&resN<escTeto){ajBom=0;resN++;muda()}}
 function sizePost(){post.rt?.depthTexture?.dispose();post.rt?.dispose();post.a?.forEach(r=>r.dispose());post.ao?.dispose();post.rt=null;if(!post.on)return;const v=renderer.getDrawingBufferSize(new THREE.Vector2()),o={type:THREE.HalfFloatType};
   post.rt=new THREE.WebGLRenderTarget(v.x,v.y,{...o,samples:4});post.rt.depthTexture=new THREE.DepthTexture(v.x,v.y);post.a=[3,3,8,8].map(k=>new THREE.WebGLRenderTarget(Math.max(2,v.x/k|0),Math.max(2,v.y/k|0),{...o,depthBuffer:false}));post.ao=new THREE.WebGLRenderTarget(Math.max(2,v.x>>1),Math.max(2,v.y>>1),{depthBuffer:false});hdC.uniforms.asp.value=v.x/v.y;hdC.uniforms.px.value.set(2/v.x,2/v.y);hdA.defines.NS=QG.ao;hdA.needsUpdate=true}
 // só brilha o que foi marcado como luz (alfa)
@@ -29,7 +38,7 @@ const NL=4,hdL=Array.from({length:NL},()=>new Vector3(0,-99,0));
 const hdC=fsm({t:{value:null},b:{value:null},b2:{value:null},ao:{value:null},...HP,uNight:U.uNight,uTime:U.uTime,asp:{value:1},px:{value:new THREE.Vector2()},ab:{value:0},olho:{value:new Vector3()},sol:{value:new Vector3(.4,.7,.4)},nevoa:{value:new Color()},nv:{value:.02},L:{value:hdL},Lc:{value:new Color('#ff9a3c')},lf:{value:0}},
  PROF+`uniform sampler2D t,b,b2,ao;uniform float uNight,uTime,asp,ab,nv,lf;uniform vec2 px;uniform vec3 olho,sol,nevoa,L[${NL}],Lc;
  float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
- void main(){vec2 q=u-.5;vec3 c;if(ab>.01){vec2 o=q*dot(q,q)*ab*.05;c=vec3(texture2D(t,u+o).r,texture2D(t,u).g,texture2D(t,u-o).b);}else c=texture2D(t,u).rgb;
+ void main(){vec2 q=u-.5;vec3 c;if(ab>.01){vec2 o=q*dot(q,q)*ab*.05;c=vec3(texture2D(t,u+o).r,texture2D(t,u).g,texture2D(t,u-o).b);}else{c=texture2D(t,u).rgb;vec2 e=px*.5;vec3 a1=texture2D(t,u+vec2(e.x,0.)).rgb,a2=texture2D(t,u-vec2(e.x,0.)).rgb,a3=texture2D(t,u+vec2(0.,e.y)).rgb,a4=texture2D(t,u-vec2(0.,e.y)).rgb;vec3 mn=min(c,min(min(a1,a2),min(a3,a4))),mx=max(c,max(max(a1,a2),max(a3,a4)));c=clamp(c+(c-(a1+a2+a3+a4)*.25)*.75,mn*.92,mx*1.06);}
  float A=0.;A+=texture2D(ao,u+px*vec2(-1.,-1.)).r+texture2D(ao,u+px*vec2(1.,-1.)).r+texture2D(ao,u+px*vec2(-1.,1.)).r+texture2D(ao,u+px*vec2(1.,1.)).r;c*=mix(vec3(.10,.12,.24),vec3(1.),A*.25);
  vec3 p=vp(u);float d=length(p);vec3 rd=normalize((iV*vec4(p,0.)).xyz);d=min(d,120.);
  // névoa baixa em camadas
@@ -68,4 +77,4 @@ function draw(){U.uTime.value=performance.now()/1000;sky.position.copy(camera.po
   const[a,b,c,e]=post.a,B=(s,h,w)=>{pG.uniforms.t.value=s.texture;pG.uniforms.d.value.set(1/w.width,0);pass(pG,h);pG.uniforms.t.value=h.texture;pG.uniforms.d.value.set(0,1/w.height);pass(pG,w)},un=hdC.uniforms;
   HP.d.value=post.rt.depthTexture;HP.iP.value.copy(camera.projectionMatrixInverse);HP.iV.value.copy(camera.matrixWorld);HP.P.value.copy(camera.projectionMatrix);pass(hdA,post.ao);
   hdB.uniforms.t.value=post.rt.texture;hdB.uniforms.px.value.set(1/post.rt.width,1/post.rt.height);pass(hdB,a);B(a,b,a);B(a,e,c);B(c,e,c);
-  un.t.value=post.rt.texture;un.b.value=a.texture;un.b2.value=c.texture;un.ao.value=post.ao.texture;un.ab.value=abT;un.olho.value.copy(camera.position);un.sol.value.subVectors(sun.position,sun.target.position);un.nevoa.value.copy(scene.fog.color).multiplyScalar(lerp(1.05,.8,U.uNight.value));un.nv.value=W.type==='lar'?0:W.type==='dungeon'?.016:.007;pass(hdC,null);HU.uAl.value=1}
+  un.t.value=post.rt.texture;un.b.value=a.texture;un.b2.value=c.texture;un.ao.value=post.ao.texture;un.ab.value=abT;un.olho.value.copy(camera.position);un.sol.value.subVectors(sun.position,sun.target.position);un.nevoa.value.copy(scene.fog.color).multiplyScalar(lerp(1.05,.8,U.uNight.value));un.nv.value=W.type==='lar'?0:W.type==='dungeon'?.014:.0048;pass(hdC,null);HU.uAl.value=1}
