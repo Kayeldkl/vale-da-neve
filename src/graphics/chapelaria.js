@@ -1,5 +1,6 @@
 // ───────── Chapelaria: chapéus moldados sobre o volume de cada penteado, e tudo que vai nas costas ─────────
-const VOLCAB={cachos:.115,longo:.105,meio:.110,curto:.112,rabo:.085,coques:.080,tranca:.100,maria:.090,coroa:.080,afro:.05};
+const HATM={};// chapéus dos moradores (moradores.js)
+const VOLCAB={raso:.078,cachos:.115,longo:.105,meio:.110,curto:.112,rabo:.085,coques:.080,tranca:.100,maria:.090,coroa:.080,afro:.05};
 const oriD=(d,giz=0,cima=[0,1,0])=>{const Z=new Vector3(...d).normalize(),X=new Vector3().crossVectors(new Vector3(...cima),Z);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize();const Y=new Vector3().crossVectors(Z,X),e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z)).multiply(new THREE.Quaternion().setFromAxisAngle(new Vector3(0,0,1),giz)));return[e.x,e.y,e.z]};
 // bancada: ferramentas numa escala S (cabeça usa KH; corpo usa 1)
 const bancada=(b,S)=>{const T={},m3=(p,k=S)=>[p[0]*k,p[1]*k,p[2]*k];
@@ -30,7 +31,7 @@ function chapeuHD(b,L,O){const h=L.hat==='nada'&&O==='pinguim'?'capuz':L.hat;if(
   const fitaR=(o,s0,s1,col,t)=>pn((u,v)=>{const az=u*TAU-Math.PI;return SD(az,aba(az)+lerp(s0,s1,v),o)},hiN(64,28),3,col,t,0);
   const abaR=(R,Y,col,t,o={})=>pn((u,v)=>{const az=u*TAU-Math.PI,p=SD(az,aba(az),o.o||0),r=val2(R,az)*v;return[p[0]+Math.sin(az)*r,p[1]+Y(az,v),p[2]+Math.cos(az)*r]},hiN(80,34),hiN(9,5),col,t,1),val2=(f,a)=>typeof f==='function'?f(a):f;
   const arco=(o,z,n=17,a0=1.5)=>Array.from({length:n},(_,i)=>{const a=-a0+i/(n-1)*2*a0;return sup([Math.sin(a),Math.cos(a),z],o-(af?0:V0*.36*Math.max(0,Math.cos(a))))});
-  const ouro='#f6c452';
+  const ouro='#f6c452';if(HATM[h])return HATM[h]({T,b,sup,SD,nor,aba,copa,anel,fitaR,abaR,arco},L);
   if(h==='abafador'){const c='#59c8e6';ml(arco(.022,.06),.034,c,TP.tecido,{ach:.45,n:hiN(34,16),m:hiN(9,5),fora:[0,.1,0]});ml(arco(.040,.06,17,1.35),.012,'#ffffff',TP.tecido,{n:hiN(34,16),m:5});
     for(const s of[1,-1]){const d=[s,af?-.10:-.14,.10],p=sup(d,.030),q=T.base(p,d);ad(G.sphH,'#e9f6fb',TP.pelo,q(0,0,0),[.125,.135,.062],oriD(d));const n=hiN(54,16);for(let i=0;i<n;i++){const a=i*2.39996,k=Math.sqrt((i+.5)/n),r=.128*k,z=.055*Math.sqrt(1-k*k*.9);ml([q(Math.cos(a)*r*.8,Math.sin(a)*r*.85,z*.6),q(Math.cos(a)*r*1.05,Math.sin(a)*r*1.1,z+.018),q(Math.cos(a)*(r+.028),Math.sin(a)*(r+.028)-.01,z+.022*(1-k))],u=>hiN(.024,.040)*(1-.7*u),i%4?'#ffffff':'#d9f0fa',TP.pelo,{n:3,m:hiN(5,3)})}
       ad(G.sphH,c,TP.liso,q(0,0,.072),[.058,.058,.020],oriD(d));T.floco(q(0,0,.094),d,.044,'#ffffff')}}

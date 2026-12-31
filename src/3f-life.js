@@ -20,9 +20,9 @@ function buildLife(w,b){const sol=w.solids,y=terrain;
 const HOUSES=[];
 
 function spawnLife(w){const g=w.group,L=w.life={};
-  L.sk=[['#e8638b',0],['#4d8df0',2],['#ffc145',4]].map(([c,h],i)=>{const m=buildNina({skin:i*2,hair:['rabo','curto','coques'][i],hairCol:HAIRCOL[i+2],outfit:'inverno',outCol:c,hat:['abafador','gorro','laco'][i],back:'nada',face:'nada'});m.scale.setScalar(.92);g.add(m);return{m,a:i*2.1,r:3.6+i*2.4,s:.5-i*.07}});
+  L.sk=[['#e8638b',0],['#4d8df0',2],['#ffc145',4]].map(([c,h],i)=>{const m=passante('s'+i,i*2,{skin:i*2,hair:['rabo','curto','coques'][i],hairCol:HAIRCOL[i+2],outfit:'inverno',outCol:c,hat:['abafador','gorro','laco'][i],back:'nada',face:'nada'});if(!m.mor)m.scale.setScalar(.92);g.add(m);return{m,a:i*2.1,r:3.6+i*2.4,s:.5-i*.07}});
   const R=[[[-13,-6],[-13,5],[-6,13],[-18,17]],[[13,-3],[13,8],[7,20],[18,13]],[[-5,-14],[8,-17],[16,-18],[2,-16]],[[24,14],[26,4],[26,-6],[14,-4]]];
-  L.wk=R.map((p,i)=>{const m=buildNina({skin:(i*2+1)%6,hair:['longo','curto','afro','tranca'][i],hairCol:HAIRCOL[[1,4,2,6][i]],outfit:i%2?'inverno':'vestido',outCol:FABRIC[i*2],hat:['gorro','cartola','abafador','laco'][i],back:i===3?'mochila':'nada',face:i===1?'oculos':'nada'});m.scale.setScalar(1.05);m.position.set(p[0][0],0,p[0][1]);g.add(m);return{m,p,i:0,w:0,t:i}});
+  L.wk=R.map((p,i)=>{const m=passante('w'+i,(i*2+1)%6,{skin:(i*2+1)%6,hair:['longo','curto','afro','tranca'][i],hairCol:HAIRCOL[[1,4,2,6][i]],outfit:i%2?'inverno':'vestido',outCol:FABRIC[i*2],hat:['gorro','cartola','abafador','laco'][i],back:i===3?'mochila':'nada',face:i===1?'oculos':'nada'});if(!m.mor)m.scale.setScalar(1.05);m.position.set(p[0][0],0,p[0][1]);g.add(m);return{m,p,i:0,w:0,t:i}});
   L.bn=Array.from({length:9},(_,i)=>{const a=i/9*TAU,d=26+i%3*13,m=buildPet('coelho',{col:['#ffffff','#e9d9f2','#cfd9ee'][i%3],acc:'nada'});m.position.set(Math.sin(a)*d,0,Math.cos(a)*d);m.scale.setScalar(.95);g.add(m);return{m,w:i*.4,v:0,yw:a}});
   const bg=new THREE.ConeGeometry(.16,.7,4);bg.rotateX(Math.PI/2);L.bd=new THREE.InstancedMesh(bg,new THREE.MeshBasicMaterial({color:'#f6fbff'}),14);L.bd.frustumCulled=false;g.add(L.bd);
   L.star=mk(G.star,bas('#fff3b0'),0,0,0,.9);L.star.castShadow=false;L.star.visible=false;g.add(L.star);L.sw=12;L.gust=0;L.gw=20}
