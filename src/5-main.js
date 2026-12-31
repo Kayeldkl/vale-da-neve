@@ -37,7 +37,7 @@ function tickCam(dt){const H=G2.heroes,a=G2.two?null:G2.act;let tx,ty,tz,px,py,p
   else if(G2.mode==='title'){const t=performance.now()/1000*.06;tx=1.6;ty=2.2;tz=2;px=Math.sin(t)*3+1;py=2.6;pz=17.5}
   else{const m=a?a.pos:VV.copy(H[0].pos).add(H[1].pos).multiplyScalar(.5),sep=a?0:H[0].pos.distanceTo(H[1].pos),por=camera.aspect<1?1.35:1;tx=m.x;ty=Math.max(m.y,-1)+.9;tz=m.z;
     if(W.type==='lar'){if(W.key==='casa'){const q=TAM[S.casa.t],k=por*(q[0]/12);tx=clamp(m.x*(por>1?.85:.45),-q[0]/2,q[0]/2);px=tx;py=ty+7.6*k;pz=tz*.7+8.6*k;tz=tz*.7-.6}else{const D=11.5*por*(1+sep*.05),u=6.4*por+Math.max(0,m.y*.25);px=tx+Math.sin(camYaw)*D;pz=tz+Math.cos(camYaw)*D;py=ty+u}}
-    else if(W.type==='dungeon'){const k=por*(1+sep*.045);tx*=por>1?.9:.55;px=tx;py=ty+10.2*k;pz=tz+8.8*k;tz-=1.8}
+    else if(W.type==='dungeon'){const k=por*(1+sep*.045);tx*=por>1?.9:.55;px=tx;py=ty+10.2*k;pz=tz+8.8*k;tz-=1.8;const B=W.rooms[W.cur].boss;if(B){const c=camChefe(B,m,k);px=por>1?px:c.tx;tx=c.tx;ty=c.ty;tz=c.tz;py=c.py;pz=c.pz}}
     else{const mt=a&&a.mnt?.visible?1.2:1,k=por*mt*(1+sep*.05),dd=10.5*k;let up=4.7*k;px=tx+Math.sin(camYaw)*dd;pz=tz+Math.cos(camYaw)*dd;let bl=0;for(const s of W.solids){if(s.tree){if(Math.abs(s.x-tx)>14||Math.abs(s.z-tz)>14)continue}else if(s.hx<1.2||s.hy<1)continue;const pd=s.tree?1:.5;for(let i=2;i<10;i++){const f=i/10,x=lerp(tx,px,f),z=lerp(tz,pz,f),y=lerp(ty,ty+up,f);if(Math.abs(x-s.x)<s.hx+pd&&Math.abs(z-s.z)<s.hz+pd&&y<s.y+s.hy+1.6){bl=1;break}}}camUp+=((bl?7:0)-camUp)*Math.min(1,dt*2.5);py=Math.max(ty+up+camUp,terrain(px,pz)+2);const f=1-camUp*.07;px=lerp(tx,px,f);pz=lerp(tz,pz,f)}}
   const k=camSnap?1:1-Math.exp(-(shopCam?5:6)*dt);camSnap=false;cp.x+=(px-cp.x)*k;cp.y+=(py-cp.y)*k;cp.z+=(pz-cp.z)*k;ct.x+=(tx-ct.x)*k;ct.y+=(ty-ct.y)*k;ct.z+=(tz-ct.z)*k;camera.position.copy(cp);camera.lookAt(ct);
   sun.target.position.set(ct.x,ct.y,ct.z);sun.position.set(ct.x+16,ct.y+34,ct.z+20);G2.heroes.forEach((h,i)=>glow[i].position.set(h.pos.x,h.pos.y+3.1,h.pos.z+2))}
@@ -155,7 +155,7 @@ function goal(){if(W.type==='sled'||W.type==='lar')return null;if(W.type==='dung
 
 // ───────── Neve caindo
 const SN=320,snow=new THREE.InstancedMesh(G.oct,new THREE.MeshBasicMaterial({color:'#ffffff',fog:false}),SN);snow.frustumCulled=false;scene.add(snow);const fl=Array.from({length:SN},()=>[Math.random()*36,Math.random()*18,Math.random()*36,.03+Math.random()*.045,Math.random()*6]);
-function tickSnow(dt){snow.visible=!(W.key==='cave'||W.key==='casa'||W.key==='factory');if(!snow.visible)return;const T=performance.now()/1000,mod=(a,n)=>((a%n)+n)%n;fl.forEach((f,i)=>{f[1]-=dt*(1.1+f[3]*14);f[0]+=Math.sin(T+f[4])*dt*.6+dt*(W.key==='clouds'?3:.4);M4.makeScale(f[3],f[3],f[3]).setPosition(ct.x-18+mod(f[0]-ct.x,36),ct.y-3+mod(f[1],18),ct.z-20+mod(f[2]-ct.z,36));snow.setMatrixAt(i,M4)});snow.instanceMatrix.needsUpdate=true}
+function tickSnow(dt){snow.visible=!(W.key==='cave'||W.key==='casa'||W.key==='factory');if(!snow.visible)return;const T=performance.now()/1000,mod=(a,n)=>((a%n)+n)%n;fl.forEach((f,i)=>{f[1]-=dt*(1.1+f[3]*14);f[0]+=Math.sin(T+f[4])*dt*.6+dt*(W.key==='clouds'?3:.4);const X=ct.x-18+mod(f[0]-ct.x,36),Y=ct.y-3+mod(f[1],18),Z=ct.z-20+mod(f[2]-ct.z,36),e=f[3]*clamp((Math.hypot(X-cp.x,Y-cp.y,Z-cp.z)-2.5)/3,0,1);M4.makeScale(e,e,e).setPosition(X,Y,Z);snow.setMatrixAt(i,M4)});snow.instanceMatrix.needsUpdate=true}
 
 // ───────── Laço principal ─────────
 let last=0,mapT=0;
