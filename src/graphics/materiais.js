@@ -31,7 +31,7 @@ function hdPatch(m,chao){m.defines={...m.defines,...HDEF};m.onBeforeCompile=s=>{
     float d1=hvn(vWP.xz*.13)*.6+hvn(vWP.xz*.41)*.4;diffuseColor.rgb*=.94+.12*d1;`
    :`int tk=int(vTp+.5);camada(tk,vOP,oN,hA,hB,hN);`}
    if(code>5.){vec3 warm=vec3(3.4,1.75,.55);
-     if(code<15.){float g=.5+.5*sin(vWP.x*3.+vWP.y*5.);emis=mix(vec3(.9,.55,.22)*(.55+.2*g),warm*(.8+.25*g),uNight);diffuseColor.rgb=vec3(.10,.16,.22);hA.a=.06;}
+     if(code<15.){float g=.5+.5*sin(vWP.x*3.+vWP.y*5.);emis=mix(vec3(1.15,.44,.0)*(.74+.16*g),warm*(.8+.25*g),uNight);diffuseColor.rgb=vec3(.10,.16,.22);hA.a=.06;}
      else if(code<25.){float f=.88+.12*sin(uTime*9.+vWP.x*7.)*sin(uTime*6.3+vWP.z*5.);emis=mix(vec3(1.7,1.05,.42),vec3(4.6,2.5,.85),uNight)*f;diffuseColor.rgb=vec3(.3);}
      else if(code>65.){emis=mix(vec3(3.,1.1,.2),vec3(4.,2.4,.7),.5+.5*sin(uTime*7.+vOP.x*30.));diffuseColor.rgb=vec3(.4,.1,0.);}
      else if(code>55.){float p=.7+.3*sin(uTime*2.4+vOP.y*9.);emis=vec3(.25,1.5,1.9)*p*(1.1+uNight);diffuseColor.rgb=vec3(.1,.5,.6);}

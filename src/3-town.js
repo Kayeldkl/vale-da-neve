@@ -41,10 +41,6 @@ function qAdd(id){if(S.quests[id]!=='on'||qn(id)>=QUESTS[id].g)return;const n=S.
 
 function face(b,x,y,z,s){[1,-1].forEach(q=>{b.add(G.sph,DARK,x+.13*s*q,y,z,.035*s,.05*s,.02*s)})}
 function buildSheep(){const g=part(b=>{for(let i=0;i<9;i++){const a=i/9*TAU;b.add(G.lo,'#fffaf0',Math.sin(a)*.24,.48+(i%3)*.08,Math.cos(a)*.34,.22)}b.add(G.sph,'#fffaf0',0,.55,0,.33);b.add(G.sph,'#5b4a5e',0,.62,.55,.15,.17,.16);[1,-1].forEach(s=>{b.add(G.sph,'#5b4a5e',.17*s,.66,.5,.09,.04,.05);b.add(G.sph,'#ffffff',.06*s,.67,.69,.028);[.2,-.2].forEach(z=>b.add(G.cyl,'#5b4a5e',.14*s,.14,z,.05,.28,.05))})});return g}
-function house(b,x,z,w,d,h,wall,roof,sol){const y=terrain(x,z);HOUSES.push({x,z,w,d,h,yy:y});b.box(wall,x,y+h/2,z,w,h,d);b.box('#dbe9f7',x,y+.15,z,w+.3,.3,d+.3);
-  b.add(G.tri??=(()=>{const s=new THREE.Shape();s.moveTo(-.5,0);s.quadraticCurveTo(-.15,.35,0,1);s.quadraticCurveTo(.15,.35,.5,0);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);return g})(),roof,x,y+h-.05,z,w+1,h*.62,d+.9);
-  b.box('#8a5638',x,y+.85,z+d/2+.02,1.05,1.7,.16);b.add(G.sph,'#ffc145',x+.33,y+.85,z+d/2+.13,.06);[1,-1].forEach(s=>{if(w>3.4){b.box('#fffaf0',x+s*w*.32,y+h*.55,z+d/2,.95,1,.14);b.box('WIN',x+s*w*.32,y+h*.55,z+d/2+.04,.75,.8,.12);b.box('#e08a5a',x+s*w*.32,y+h*.55-.6,z+d/2+.18,1,.22,.3);for(let i=-1;i<2;i++)b.add(G.lo,['#ff7f6e','#ffd35c','#ff9ec4'][i+1],x+s*w*.32+i*.3,y+h*.55-.42,z+d/2+.2,.14)}});
-  b.add(G.tri,'#ffffff',x,y+h-.05+h*.3,z,(w+1)*.62,h*.37,d+1.15);for(let i=0;i<w*2.2;i++)b.add(G.cone5,'#b9e6fb',x-w/2-.2+i*.46,y+h-.16-(i%3)*.05,z+d/2+.42,.055,.3+(i%3)*.12,.055,Math.PI);b.add(G.sph,'#ffffff',x-w*.4,y+.1,z+d/2+.35,.8,.32,.4);b.add(G.sph,'#ffffff',x+w*.42,y+.1,z+d/2+.3,.7,.26,.4);b.box('#8f86b8',x+w*.28,y+h*1.32,z-d*.15,.5,h*.5,.5);sol.push({x,y:y+h/2,z,hx:w/2+.1,hy:h/2+1,hz:d/2+.1})}
 function tree(b,k,x,y,z,s,r){const q=(...a)=>b.add(...a);
   if(k==='snow'){q(G.hex,'#8a6247',x,y+.4*s,z,.16*s,.8*s,.16*s);[0,1,2].forEach(i=>{q(G.cone5,'#5d9d8f',x,y+(1.05+i*.62)*s,z,(1-i*.24)*s,1.05*s,(1-i*.24)*s,0,i);q(G.cone5,'#ffffff',x,y+(1.24+i*.62)*s,z,(.72-i*.19)*s,.72*s,(.72-i*.19)*s,0,i)})}
   else if(k==='cave'){for(let i=0;i<4;i++)q(G.oct,['#b98cf0','#8fd9f0','#e3c7ff','#9f7be8'][i],x+Math.sin(i*2.1)*.45*s,y+(.5+i%2*.35)*s,z+Math.cos(i*2.1)*.45*s,.3*s,(.8+i%2*.6)*s,.3*s,.25*Math.cos(i*2.1),0,-.25*Math.sin(i*2.1))}
@@ -68,7 +64,7 @@ function buildTown(){const w={type:'town',solids:[],targets:[],acts:[],ground:te
     const l=mk(G.sph,bas('#77708c').clone(),x,4.45,z,[.27,.33,.27]);l.castShadow=false;g.add(l);w.lamps[k]=l});
   for(let i=0;i<9;i++){const a=i/8*TAU,k=i===8?0:1;b.add(G.oct,['#8fdcf5','#d5f3ff','#b7a9f5'][i%3],Math.sin(a)*.85*k,6.2+(k?i%2*.4:1.1),Math.cos(a)*.85*k,.5,k?1.35:2.1,.5,.45*Math.cos(a)*k,0,-.45*Math.sin(a)*k)};sol.push({x:0,y:.35,z:0,hx:2.5,hy:.35,hz:2.5},{x:0,y:3,z:0,hx:.55,hy:3,hz:.55});
   // lojas
-  for(const s of SHOPS){house(b,s.x,s.z,7,5,3.4,s.w,s.r,sol);for(let i=0;i<7;i++)b.add(rbox(1,.12,1.3),i%2?'#ffffff':s.r,s.x-3+i,2.55,s.z+3,1,1,1,.45);const sg=sign(s.n,'#fff8e6','#4a2545',5.4);sg.position.set(s.x,3.5,s.z+3.05);g.add(sg);w.acts.push({x:s.x,z:s.z+4.2,r:2.8,label:'Entrar',icon:s.k,fn:()=>openShop(s.k,s)})}
+  for(const s of SHOPS){house(b,s.x,s.z,7,5,3.4,s.w,s.r,sol);CASAS.letreiro(g,HOUSES.at(-1),s.n);w.acts.push({x:s.x,z:s.z+4.2,r:2.8,label:'Entrar',icon:s.k,fn:()=>openShop(s.k,s)})}
   // casas
   [[-30,-6,'#ffe6a8','#4d8df0'],[-27,-20,'#d3f3e4','#e8638b'],[30,-22,'#ffd9d2','#2fa8a0'],[31,-1,'#fff0c8','#e5484d'],[-9,-22,'#e0ecff','#8f6be0'],[-31,14,'#ffd9e8','#ff9f43'],[33,12,'#e4d8ff','#4d8df0'],[-20,23,'#fff0c8','#53a86a'],[6,-24.5,'#ffe6a8','#ff7f6e'],[-8,26,'#d3f3e4','#d98a3d'],[16,18,'#ffd9d2','#8f6be0']].forEach(h=>house(b,h[0],h[1],4.6,4,2.8,h[2],h[3],sol));
   // castelo e torre
