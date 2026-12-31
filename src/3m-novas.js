@@ -1,8 +1,8 @@
 // ───────── Segundas missões: 14 pedidos novos de moradores que já são amigos ─────────
 const novaM=(id,de,m)=>MS[id]={...m,de};
-const travada=k=>{const d=MS[k]?.de;if(!d)return false;return QUESTS[d]||(MS[d]&&d!=='gil')?qs(d)!=='done':!S.quests.iris};
+const travada=k=>{const d=MS[k]?.de;if(!d)return false;if(d==='rufo')return !S.lamps.castle;return QUESTS[d]||(MS[d]&&d!=='gil')?qs(d)!=='done':!S.quests.iris};
 const extras=id=>Object.keys(MS).filter(k=>MS[k].de===id);
-function conversa(n){const base=()=>n.id==='bruma'?UI.sled():MS[n.id]?talkM(n):talk(n),L=extras(n.id).filter(k=>!travada(k));if(!L.length||ms||race)return base();
+function conversa(n){const base=()=>n.id==='bruma'?UI.sled():n.id==='rufo'?falaRufo(n):MS[n.id]?talkM(n):talk(n),L=extras(n.id).filter(k=>!travada(k));if(!L.length||ms||race)return base();
   UI.say(n,[L.some(k=>qs(k)!=='done')?'Que bom ver você, '+S.name+'! Tenho um pedido novinho.':'Oi, '+S.name+'! O que vamos fazer hoje?'],[...L.filter(k=>qs(k)!=='done').map(k=>[MS[k].t,()=>oferta(n,k)]),[n.id==='bruma'?'Pista de trenó':MS[n.id]?MS[n.id].t:'Conversar',base],...L.filter(k=>qs(k)==='done').map(k=>[MS[k].t,()=>oferta(n,k)])])}
 function oferta(n,k){UI.say(n,qs(k)==='done'?['De novo? Oba! Desta vez muda tudo de lugar.']:MS[k].ask.map(nm),[[qs(k)==='done'?'De novo!':'Aceitar missão',()=>mstart(k)],['Agora não',()=>{}]])}
 // clareira aberta também para a câmera (sem casa tampando a vista)
