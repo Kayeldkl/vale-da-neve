@@ -6,7 +6,8 @@ const DG={ // entradas das fases
  factory:{n:'Oficina do Inverno',x:72,z:18,c:'#7468c8',sky:'#ffe3b0',d:'Esteiras malucas, peças coloridas e bolas que rolam sem parar.',boss:'Urso de Corda'},
  snow:{n:'Pico Escorregadio',x:58,z:-60,c:'#4d8df0',sky:'#cfe8f7',d:'O lugar mais liso do Vale! Patine e fuja das bolas de neve.',boss:'Pinguim Ranzinza'},
  castle:{n:'Torre de Gelo do Resmungo',x:0,z:-40,c:'#2f58a0',sky:'#3a2a5c',d:'O último desafio, com um pouco de tudo. Leve as cinco lanternas.',boss:'Rei Resmungo'},
- farol:{n:'Farol Esquecido',x:58,z:58,c:'#6f7ab8',sky:'#4a5688',d:'Espelhos de luz, blocos de gelo e luzinhas perdidas. É aqui que a sexta lanterna espera.',boss:'A Névoa'}};
+ farol:{n:'Farol Esquecido',x:58,z:58,c:'#6f7ab8',sky:'#4a5688',d:'Espelhos de luz, blocos de gelo e luzinhas perdidas. É aqui que a sexta lanterna espera.',boss:'A Névoa'},
+ mar:{n:'Recife de Cristal',x:-30,z:72,c:'#1f9fb4',sky:'#7fe0ea',d:'Um recife colorido debaixo do gelo! Conchas com memória, marés que sobem e cardumes para contar.',boss:'Maestro Polvilho'}};
 const DORDER=['forest','factory','cave','clouds','snow','castle'];
 const LAKE={x:-38,z:34,r:11.5},EDGE=99;
 const FLATS=[[0,0,34],[0,-42,17],[LAKE.x,LAKE.z,15],[38,-14,11],[26,28,9],[12,36,6],[-55,17,13],[70,-15,12],[-17,-33,5],...Object.values(DG).map(d=>[d.x,d.z,9])];
@@ -78,6 +79,7 @@ function buildTown(){const w={type:'town',solids:[],targets:[],acts:[],ground:te
       else if(k==='clouds')for(let i=0;i<7;i++)p(G.sph,i%2?'#ffffff':'#ffe3ef',x+Math.sin(i*2)*.35,y+.4+i*.5,z+Math.cos(i*2)*.2,.7);
       else if(k==='factory')for(let i=0;i<4;i++)b.box(['#ff7f6e','#4d8df0','#ffd35c','#53c483'][(i+(s>0?2:0))%4],x,y+.5+i,z,1.05,1,1.05,i*.12*s);
       else if(k==='snow')[0,1,2].forEach(i=>p(G.oct,['#ffffff','#8fdcf5','#d5f3ff'][i],x+(i-1)*.55,y+1.3+(i===1?.8:0),z,.6,1.9+(i===1?1:0),.6,0,0,(1-i)*.2));
+      else if(k==='mar')portaMar(b,x,y,z,s);
       else{p(frust(.55,.7,4.2,8),'#5b3f8f',x,y+2.1,z);p(G.oct,'#ffd35c',x,y+4.7,z,.35,.6,.35)}sol.push({x,y:y+2,z,hx:.8,hy:2.5,hz:.7})});
     p(G.tor,d.c,d.x,y+2.1,z,1.75,2,1.4);const sw=mk(new THREE.CircleGeometry(1.7,30),bas(d.c,{side:THREE.DoubleSide}).clone(),d.x,y+2.1,z,[1,1.14,1]);sw.castShadow=false;g.add(sw);const st=mk(G.star,bas('#fff8d8'),d.x,y+2.1,z+.12,.55);st.castShadow=false;g.add(st);
     const sg=sign(d.n,d.c,'#ffffff',5.2);sg.position.set(d.x,y+(k==='castle'?5.4:5.2),z+.4);g.add(sg);(w.portals??=[]).push(st);w.acts.push({x:d.x,z:z+1.4,r:2.6,label:'Entrar na fase',fn:()=>UI.portal(k)})}

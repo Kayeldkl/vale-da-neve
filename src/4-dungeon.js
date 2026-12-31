@@ -16,7 +16,7 @@ const RCOL=['#ff6b6b','#4d9df0','#ffcf3f','#57c98a'],NOTE=[392,494,587,784];
 
 function startDungeon(k,force){const T=TH[k],seed=(Date.now()^Math.random()*1e9)>>>0,r=RNG(seed),diff=Math.min(3,(S.runs[k]||0)+(k==='castle'?1:0));
   const w={type:'dungeon',key:k,T,r,diff,solids:[],targets:[],acts:[],ups:[],group:new Group(),killY:-7,t:0,cur:0,sky:T.fog,music:k,coins:new Coins(150),spawnMeshes:[]};w.group.add(w.coins.m);G2.earned=0;w.t0=performance.now();
-  const n=k==='castle'?5:4,first=k==='castle'?null:T.rooms[0];let kinds=r.shuffle([...new Set(T.rooms)]).slice(0,n);if(first&&!kinds.includes(first))kinds[0]=first;if(force)kinds=force;
+  const n=k==='castle'?5:4,first=k==='castle'?null:T.rooms[0];let kinds=r.shuffle([...new Set(T.rooms)]).slice(0,n);if(first&&!kinds.includes(first))kinds[0]=first;if(T.fixas){const q=r.shuffle([...T.fixas]).slice(0,S.runs[k]?2:3);kinds=r.shuffle([...q,...r.shuffle(T.rooms.filter(x=>!T.fixas.includes(x))).slice(0,n-q.length)])}if(force)kinds=force;
   const b=w.b=new Batch();w.rooms=[];let z=0;const mkR=(kind,i)=>{const R=new Room(w,kind,z,i);ROOMS[kind].build(R);R.finish(i);z=R.z0-R.len;w.rooms.push(R)};
   mkR('entrada',0);kinds.forEach((q,i)=>mkR(q,i+1));mkR('chefe',n+1);
   // o mundo em volta: ilhas de gelo, cristais e lanternas suspensas
