@@ -7,7 +7,8 @@ const DG={ // entradas das fases
  snow:{n:'Pico Escorregadio',x:58,z:-60,c:'#4d8df0',sky:'#cfe8f7',d:'O lugar mais liso do Vale! Patine e fuja das bolas de neve.',boss:'Pinguim Ranzinza'},
  castle:{n:'Torre de Gelo do Resmungo',x:0,z:-40,c:'#2f58a0',sky:'#3a2a5c',d:'O último desafio, com um pouco de tudo. Leve as cinco lanternas.',boss:'Rei Resmungo'},
  farol:{n:'Farol Esquecido',x:58,z:58,c:'#6f7ab8',sky:'#4a5688',d:'Espelhos de luz, blocos de gelo e luzinhas perdidas. É aqui que a sexta lanterna espera.',boss:'A Névoa'},
- mar:{n:'Recife de Cristal',x:-30,z:72,c:'#1f9fb4',sky:'#7fe0ea',d:'Um recife colorido debaixo do gelo! Conchas com memória, marés que sobem e cardumes para contar.',boss:'Maestro Polvilho'}};
+ mar:{n:'Recife de Cristal',x:-30,z:72,c:'#1f9fb4',sky:'#7fe0ea',d:'Um recife colorido debaixo do gelo! Conchas com memória, marés que sobem e cardumes para contar.',boss:'Maestro Polvilho'},
+ tempo:{n:'Relógio das Quatro Estações',x:-72,z:46,c:'#d9704a',sky:'#ffe6c4',d:'Um jardim dentro de um relógio gigante! Marque as horas, troque a estação do ano e fuja dos pêndulos.',boss:'Cuco Atrasildo'}};
 const DORDER=['forest','factory','cave','clouds','snow','castle'];
 const LAKE={x:-38,z:34,r:11.5},EDGE=99;
 const FLATS=[[0,0,34],[0,-42,17],[LAKE.x,LAKE.z,15],[38,-14,11],[26,28,9],[12,36,6],[-55,17,13],[70,-15,12],[-17,-33,5],...Object.values(DG).map(d=>[d.x,d.z,9])];
@@ -60,8 +61,8 @@ function buildTown(){const w={type:'town',solids:[],targets:[],acts:[],ground:te
   // calçamento da praça
   for(let i=0;i<70;i++){const a=i*2.4,d=2.8+Math.sqrt(i)*1.12;b.box(['#a5c4e6','#e2effb','#b9b8e4'][i%3],Math.sin(a)*d,.02,Math.cos(a)*d,1.1,.06,.8,a)}
   // Farol das Lanternas
-  b.add(frust(2.5,2.8,.7,24),'#ffffff',0,.35,0);b.add(frust(2.2,2.2,.1,24),'#6fd3e8',0,.68,0);b.add(frust(.35,.7,5.2,10),'#8a6247',0,3,0);
-  w.lamps={};['forest','factory','cave','clouds','snow'].forEach((k,i)=>{const a=i/5*TAU,x=Math.sin(a)*2,z=Math.cos(a)*2;b.add(frust(.07,.12,2.1,7),'#8a6247',x*.5,4.9,z*.5,1,1,1,1.15*Math.cos(a),0,-1.15*Math.sin(a));b.add(G.cyl,'#5a3a2e',x,5.05,z,.02,.5,.02);b.add(G.cone5,'#5a3a2e',x,4.86,z,.34,.2,.34);b.add(G.cyl,'#5a3a2e',x,4.1,z,.24,.08,.24);
+  pracaChao(b);lanternaria(b);canteiros(b,sol);
+  w.lamps={};['forest','factory','cave','clouds','snow'].forEach((k,i)=>{const a=i/5*TAU,x=Math.sin(a)*2,z=Math.cos(a)*2;
     const l=mk(G.sph,bas('#77708c').clone(),x,4.45,z,[.27,.33,.27]);l.castShadow=false;g.add(l);w.lamps[k]=l});
   for(let i=0;i<9;i++){const a=i/8*TAU,k=i===8?0:1;b.add(G.oct,['#8fdcf5','#d5f3ff','#b7a9f5'][i%3],Math.sin(a)*.85*k,6.2+(k?i%2*.4:1.1),Math.cos(a)*.85*k,.5,k?1.35:2.1,.5,.45*Math.cos(a)*k,0,-.45*Math.sin(a)*k)};sol.push({x:0,y:.35,z:0,hx:2.5,hy:.35,hz:2.5},{x:0,y:3,z:0,hx:.55,hy:3,hz:.55});
   // lojas
@@ -80,20 +81,21 @@ function buildTown(){const w={type:'town',solids:[],targets:[],acts:[],ground:te
       else if(k==='factory')for(let i=0;i<4;i++)b.box(['#ff7f6e','#4d8df0','#ffd35c','#53c483'][(i+(s>0?2:0))%4],x,y+.5+i,z,1.05,1,1.05,i*.12*s);
       else if(k==='snow')[0,1,2].forEach(i=>p(G.oct,['#ffffff','#8fdcf5','#d5f3ff'][i],x+(i-1)*.55,y+1.3+(i===1?.8:0),z,.6,1.9+(i===1?1:0),.6,0,0,(1-i)*.2));
       else if(k==='mar')portaMar(b,x,y,z,s);
+      else if(k==='tempo')portaTempo(b,x,y,z,s);
       else{p(frust(.55,.7,4.2,8),'#5b3f8f',x,y+2.1,z);p(G.oct,'#ffd35c',x,y+4.7,z,.35,.6,.35)}sol.push({x,y:y+2,z,hx:.8,hy:2.5,hz:.7})});
     p(G.tor,d.c,d.x,y+2.1,z,1.75,2,1.4);const sw=mk(new THREE.CircleGeometry(1.7,30),bas(d.c,{side:THREE.DoubleSide}).clone(),d.x,y+2.1,z,[1,1.14,1]);sw.castShadow=false;g.add(sw);const st=mk(G.star,bas('#fff8d8'),d.x,y+2.1,z+.12,.55);st.castShadow=false;g.add(st);
-    const sg=sign(d.n,d.c,'#ffffff',5.2);sg.position.set(d.x,y+(k==='castle'?5.4:5.2),z+.4);g.add(sg);(w.portals??=[]).push(st);w.acts.push({x:d.x,z:z+1.4,r:2.6,label:'Entrar na fase',fn:()=>UI.portal(k)})}
+    const sg=sign(d.n,d.c,'#ffffff',5.2);sg.position.set(d.x,y+(k==='castle'?5.4:k==='tempo'?4.75:5.2),z+(k==='tempo'?.75:.4));g.add(sg);(w.portals??=[]).push(st);w.acts.push({x:d.x,z:z+1.4,r:2.6,label:'Entrar na fase',fn:()=>UI.portal(k)})}
   // píer, palco, roda-gigante, bandeira, sorvete
   b.add(G.cyl,'#ffffff',LAKE.x+5,.06,LAKE.z-4,1.05,.1,1.05);b.add(G.cyl,'#1f5f8f',LAKE.x+5,.085,LAKE.z-4,.78,.1,.78);b.box('#8a5638',LAKE.x+6.9,.3,LAKE.z-5.2,1,.5,.6);w.pier={x:LAKE.x+6.6,z:LAKE.z-4};w.acts.push({...w.pier,r:2.4,label:'Pescar',fn:()=>startMini('fish')});
-  b.add(frust(4,4.2,.6,24),'#8f6be0',26,.3,26);b.add(frust(3.7,3.7,.08,24),'#ffd9e8',26,.62,26);[-3.4,3.4].forEach(x=>b.add(G.cyl,'#ffc145',26+x,2.4,23.6,.16,4.2,.16));for(let i=0;i<9;i++)b.add(G.cone5,PARTY[i%4],22.8+i*.8,4.2-.35*Math.sin(i/8*Math.PI),23.6,.3,.55,.08,Math.PI);sol.push({x:26,y:.3,z:26,hx:3.4,hy:.3,hz:3.4});{const sg=sign('Palco da Dança','#8f6be0','#ffffff',4.4);sg.position.set(26,5,23.6);g.add(sg)}w.acts.push({x:26,z:26,r:4.9,label:'Dançar',fn:()=>startMini('dance')});
-  {const wh=new Group();wh.position.set(38,7.6,-17);wh.add(part(b=>{b.add(G.tor,'#8fdcf5',0,0,.4,5.6,5.6,1);b.add(G.tor,'#8fdcf5',0,0,-.4,5.6,5.6,1);for(let i=0;i<4;i++){b.box('#fff3d6',0,0,.4,.16,11.2,.12);const a=i/4*Math.PI;[.4,-.4].forEach(z=>b.add(G.box,'#fff3d6',0,0,z,.14,11.2,.1,0,0,a))}b.add(G.sph,'#ffd35c',0,0,0,.8)}));w.cabs=[];
-   for(let i=0;i<8;i++){const c=part(b=>{b.add(G.half,PARTY[i%4],0,-.1,0,.95,.6,.8);b.box(PARTY[i%4],0,-1.35,0,1.6,.6,1.2);[1,-1].forEach(s=>b.add(G.cyl,'#fff3d6',.7*s,-.7,0,.05,1.3,.05))});c.userData.a=i/8*TAU;wh.add(c);w.cabs.push(c)}g.add(wh);w.wheel=wh;[1,-1].forEach(s=>{b.add(G.box,'#8a6247',38+s*2.4,3.7,-16,.3,8.6,.3,0,0,s*.6);b.add(G.box,'#8a6247',38+s*2.4,3.7,-18,.3,8.6,.3,0,0,s*.6)});sol.push({x:38,y:3,z:-17,hx:4.6,hy:4,hz:1.4});w.acts.push({x:38,z:-13.6,r:3,label:'Roda-gigante (5 brilhos)',fn:startRide})}
-  b.add(G.cyl,'#fff3d6',14,1.6,35,.09,3.2,.09);b.box('#ff7f6e',14.8,2.7,35,1.5,.9,.06);w.acts.push({x:14,z:35.5,r:2.4,label:'Corrida dos aros',fn:startRace});
-  {const x=9,z=15;b.box('#ffd9e8',x,.6,z,2.6,1.2,1.5);[1,-1].forEach(s=>b.add(G.cyl,'#ffffff',x+1.15*s,1.7,z,.06,2.2,.06));for(let i=0;i<5;i++)b.box(i%2?'#ffffff':'#ff7fae',x-1.2+i*.6,2.85,z,.62,.22,2);b.add(G.cone,'#e9b26b',x,3.5,z,.4,.9,.4,Math.PI);b.add(G.sph,'#ffb3cf',x,4.05,z,.48);b.add(G.sph,'#fff3d6',x,4.5,z,.34);sol.push({x,y:.8,z,hx:1.35,hy:1,hz:.8});w.acts.push({x,z:z+1.6,r:2.2,label:'Chocolate quente (3 brilhos)',fn:iceCream})}
+  palco(b);sol.push({x:26,y:.3,z:26,hx:3.4,hy:.3,hz:3.4});{const sg=sign('Palco da Dança','#8f6be0','#ffffff',4.4);sg.position.set(26,5.75,23.5);g.add(sg)}w.acts.push({x:26,z:26,r:4.9,label:'Dançar',fn:()=>startMini('dance')});
+  {const wh=new Group();wh.position.set(38,7.6,-17);wh.add(part(rodaAro));w.cabs=[];
+   for(let i=0;i<8;i++){const c=part(b=>rodaCab(b,i));c.userData.a=i/8*TAU;wh.add(c);w.cabs.push(c)}g.add(wh);w.wheel=wh;rodaBase(b);sol.push({x:38,y:3,z:-17,hx:4.6,hy:4,hz:1.4});w.acts.push({x:38,z:-13.6,r:3,label:'Roda-gigante (5 brilhos)',fn:startRide})}
+  largada(b);[1,-1].forEach(s=>sol.push({x:14+2.1*s,y:1.6,z:35,hx:.25,hy:1.8,hz:.25}));w.acts.push({x:14,z:35.5,r:2.4,label:'Corrida dos aros',fn:startRace});
+  {const x=9,z=15;quiosque(b,x,z);sol.push({x,y:.8,z,hx:1.35,hy:1,hz:.8});w.acts.push({x,z:z+1.6,r:2.2,label:'Chocolate quente (3 brilhos)',fn:iceCream})}
   sledStation(w,b);muralPost(w);casaTown(w,b);jardimTown(w,b);parqueTown(w,b);torreTown(w,b);
   {const x=DG.farol.x+7,z=DG.farol.z-3,y=terrain(x,z);b.add(frust(1.5,2.2,11,14),'#f4f7ff',x,y+5.5,z);[2.2,5.2,8.2].forEach(q=>b.add(frust(2.04-q*.062,2.12-q*.062,1.3,14),'#6f7ab8',x,y+q,z));b.add(frust(2,1.8,.4,14),'#4a4470',x,y+11.1,z);b.add(G.cyl,'WIN',x,y+12.1,z,1.05,1.7,1.05);b.add(G.cone,'#4a4470',x,y+13.9,z,1.7,1.9,1.7);sol.push({x,y:y+5,z,hx:2,hy:6,hz:2})}
   // lampiões e bancos
-  for(let i=1;i<9;i++){const a=i/10*TAU+.3,x=Math.sin(a)*12.6,z=Math.cos(a)*12.6;b.add(G.cyl,'#4a3a5c',x,1.3,z,.08,2.6,.08);b.add(G.sph,'LAMP',x,2.75,z,.26);b.add(G.cone5,'#4a3a5c',x,3.05,z,.32,.22,.32)}
+  for(let i=1;i<9;i++){const a=i/10*TAU+.3,x=Math.sin(a)*12.6,z=Math.cos(a)*12.6;poste(b,x,z,i)}
   // natureza
   let n=0;for(let i=0;i<900&&n<330;i++){const a=r()*TAU,d=20+Math.sqrt(r())*72,x=Math.sin(a)*d,z=Math.cos(a)*d;if(pathD(x,z)<3.6)continue;if(FLATS.some((f,j)=>Math.hypot(x-f[0],z-f[1])<(j?f[2]*.85:0)))continue;if(sol.some(s=>Math.abs(s.x-x)<s.hx+1.6&&Math.abs(s.z-z)<s.hz+2.2))continue;const s=r.range(.8,1.5),y=terrain(x,z);tree(b,biome(x,z),x,y-.05,z,s,r());sol.push({x,y:y+1,z,hx:.32*s,hy:1.8,hz:.32*s,tree:1});n++}
   for(let i=0;i<420;i++){const a=r()*TAU,d=14+Math.sqrt(r())*80,x=Math.sin(a)*d,z=Math.cos(a)*d;if(pathD(x,z)<2.2||Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+.5)continue;const y=terrain(x,z),k=biome(x,z);if(k==='snow'){b.add(G.sph,'#ffffff',x,y,z,.5,.18,.5);continue}b.add(G.cone5,'#a5e2f8',x,y+.14,z,.1,.42,.1,0,0,.2);b.add(G.lo,r.pick(['#8fdcf5','#d5f3ff','#b7a9f5']),x+.12,y+.2,z,.12)}
